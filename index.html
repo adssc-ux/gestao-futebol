@@ -74,8 +74,8 @@
     }
 
     .club-shield {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 10px;
       background: linear-gradient(135deg, #111827 0%, #111827 48%, var(--red-primary) 52%, var(--red-primary) 100%);
       border: 2px solid rgba(255, 255, 255, 0.85);
@@ -83,11 +83,51 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       letter-spacing: -0.4px;
       color: #fff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .club-shield img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .club-shield.has-logo {
+      background: #12090c;
+      border-color: var(--border-strong);
+      text-shadow: none;
+    }
+
+    .club-shield.has-logo img {
+      display: block;
+    }
+
+    .club-shield.has-logo .shield-text {
+      display: none;
+    }
+
+    .logo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-top: 8px;
+    }
+
+    .logo-preview-box .club-shield {
+      width: 64px;
+      height: 64px;
+      font-size: 0.9rem;
     }
 
     .auth-header h1 {
@@ -158,6 +198,12 @@
       padding: 9px 12px;
       font-size: 0.9rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="file"] {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
     input:focus,
@@ -690,7 +736,10 @@
   <div id="authScreen">
     <div class="auth-box">
       <div class="auth-header">
-        <div class="club-shield">TFC</div>
+        <div class="club-shield" id="authShield">
+          <img id="authLogoImg" alt="Logo do clube" />
+          <span class="shield-text" id="authShieldText">TFC</span>
+        </div>
         <div>
           <h1 id="authClubName">TELECOM F.C.</h1>
           <p>Rossoneri • Gestão do futebol</p>
@@ -762,7 +811,10 @@
   <div id="mainAppWrapper">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="club-shield" id="headerShieldText">TFC</div>
+        <div class="club-shield" id="headerShield">
+          <img id="headerLogoImg" alt="Logo do clube" />
+          <span class="shield-text" id="headerShieldText">TFC</span>
+        </div>
         <div class="topbar-title-group">
           <h1 id="headerClubName">TELECOM F.C.</h1>
           <div class="topbar-subtitle">
@@ -889,7 +941,7 @@
             </div>
             <div class="next-match-footer">
               <span id="painelDespesasInfo" class="muted">Despesas registradas: R$ 0,00</span>
-              <div class="tip-pill">Dica: personalize nome e sigla em Configurações.</div>
+              <div class="tip-pill">Dica: personalize logo, nome e sigla em Configurações.</div>
             </div>
           </div>
         </section>
@@ -1222,19 +1274,36 @@
             <div>
               <h2>Configurações</h2>
               <div class="red-accent-bar"></div>
-              <p>Personalize nome, sigla e parâmetros padrão</p>
+              <p>Personalize logo, nome, sigla e parâmetros padrão</p>
             </div>
           </div>
 
           <div class="panel-card">
             <form id="formConfiguracoes">
+              <div class="form-group admin-only">
+                <label for="cfgLogoArquivo">Logo do site (PNG, JPG ou WebP — ajustado automaticamente)</label>
+                <input type="file" id="cfgLogoArquivo" accept="image/*" />
+                <div class="logo-preview-box">
+                  <div class="club-shield" id="previewShield">
+                    <img id="previewLogoImg" alt="Prévia da logo" />
+                    <span class="shield-text" id="previewShieldText">TFC</span>
+                  </div>
+                  <div style="flex: 1;">
+                    <div id="cfgLogoStatus" class="muted">A usar sigla/escudo padrão do clube.</div>
+                    <div class="inline-flex-gap" style="margin-top: 8px;">
+                      <button type="button" id="btnRemoverLogo" class="btn btn-xs btn-dark">Remover logo (usar sigla)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="form-row">
                 <div class="form-group">
                   <label for="cfgNomeClube">Nome do clube</label>
                   <input type="text" id="cfgNomeClube" />
                 </div>
                 <div class="form-group">
-                  <label for="cfgSiglaEscudo">Sigla no escudo</label>
+                  <label for="cfgSiglaEscudo">Sigla no escudo (fallback)</label>
                   <input type="text" id="cfgSiglaEscudo" maxlength="4" />
                 </div>
                 <div class="form-group">
@@ -1316,10 +1385,12 @@
       config: {
         nomeClube: "TELECOM F.C.",
         siglaEscudo: "TFC",
+        logoUrl: "",
         valorMensalidade: 30,
         horarioPadrao: "20:00",
         localPadrao: "Arena Telecom"
       },
+      draftLogoUrl: null,
       unsubscribers: []
     };
 
@@ -1347,6 +1418,86 @@
       });
       document.querySelectorAll(".tab-pane").forEach((pane) => {
         pane.classList.toggle("active", pane.id === nomeAba);
+      });
+    }
+
+    // ==================== LOGO DO SITE ====================
+    function aplicarLogoElemento(containerId, imgId, textId, sigla, logoUrl) {
+      const container = $(containerId);
+      const img = $(imgId);
+      const txt = $(textId);
+      if (!container || !img || !txt) return;
+
+      txt.textContent = sigla;
+      if (logoUrl) {
+        img.src = logoUrl;
+        container.classList.add("has-logo");
+      } else {
+        img.removeAttribute("src");
+        container.classList.remove("has-logo");
+      }
+    }
+
+    function atualizarLogosNaTela(logoOverride = undefined) {
+      const sigla = (state.config.siglaEscudo || "TFC").toUpperCase();
+      const logoSalvo = state.config.logoUrl || "";
+      const logoPreview = logoOverride !== undefined ? logoOverride : (state.draftLogoUrl !== null ? state.draftLogoUrl : logoSalvo);
+
+      aplicarLogoElemento("headerShield", "headerLogoImg", "headerShieldText", sigla, logoSalvo);
+      aplicarLogoElemento("authShield", "authLogoImg", "authShieldText", sigla, logoSalvo);
+      aplicarLogoElemento("previewShield", "previewLogoImg", "previewShieldText", sigla, logoPreview);
+
+      const statusEl = $("cfgLogoStatus");
+      if (statusEl) {
+        statusEl.textContent = logoPreview
+          ? "Logo personalizada ativa (será salva no Firestore ao clicar em Guardar configurações)."
+          : "A usar sigla/escudo padrão do clube.";
+      }
+    }
+
+    function processarImagemLogo(file, maxSize = 220, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("Selecione um arquivo de imagem válido."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const isPng = file.type === "image/png" || file.type === "image/webp";
+            const dataUrl = isPng
+              ? canvas.toDataURL("image/png")
+              : canvas.toDataURL("image/jpeg", quality);
+
+            if (dataUrl.length > 750000) {
+              reject(new Error("A imagem ficou grande demais após o redimensionamento."));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Erro ao abrir o arquivo."));
+        reader.readAsDataURL(file);
       });
     }
 
@@ -1532,6 +1683,7 @@
       state.unsubscribers.push(
         onSnapshot(doc(db, "configuracoes", "geral"), (snap) => {
           if (snap.exists()) state.config = { ...state.config, ...snap.data() };
+          state.draftLogoUrl = null;
           renderConfig();
           renderTudo();
         })
@@ -1605,8 +1757,8 @@
 
       $("headerClubName").textContent = nomeClube;
       $("authClubName").textContent = nomeClube;
-      $("headerShieldText").textContent = sigla;
       $("painelResumoSubtitulo").textContent = `Resumo geral do ${nomeClube}`;
+      atualizarLogosNaTela();
 
       const ativos = state.jogadores.filter((j) => j.ativo !== false).length;
       const pagos = state.pagamentos
@@ -2220,18 +2372,43 @@
       $("cfgValorMensalidade").value = state.config.valorMensalidade ?? 30;
       $("cfgHorarioPadrao").value = state.config.horarioPadrao || "20:00";
       $("cfgLocalPadrao").value = state.config.localPadrao || "Arena Telecom";
+      atualizarLogosNaTela();
     }
 
     function configurarConfig() {
+      $("cfgLogoArquivo").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await processarImagemLogo(file);
+          state.draftLogoUrl = dataUrl;
+          atualizarLogosNaTela(dataUrl);
+          toast("Imagem carregada na prévia. Clique em Guardar configurações para salvar.", "info");
+        } catch (err) {
+          toast(err.message || "Erro ao carregar a imagem.", "error");
+          e.target.value = "";
+        }
+      });
+
+      $("btnRemoverLogo").addEventListener("click", () => {
+        state.draftLogoUrl = "";
+        $("cfgLogoArquivo").value = "";
+        atualizarLogosNaTela("");
+        toast("Logo removida da prévia. Clique em Guardar configurações para confirmar.", "info");
+      });
+
       $("formConfiguracoes").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!state.isAdmin) return toast("Apenas o administrador pode alterar configurações.", "error");
+
+        const logoFinal = state.draftLogoUrl !== null ? state.draftLogoUrl : (state.config.logoUrl || "");
 
         await setDoc(
           doc(db, "configuracoes", "geral"),
           {
             nomeClube: $("cfgNomeClube").value.trim() || "TELECOM F.C.",
             siglaEscudo: ($("cfgSiglaEscudo").value.trim() || "TFC").toUpperCase(),
+            logoUrl: logoFinal,
             valorMensalidade: Number($("cfgValorMensalidade").value || 30),
             horarioPadrao: $("cfgHorarioPadrao").value || "20:00",
             localPadrao: $("cfgLocalPadrao").value.trim() || "Arena Telecom",
@@ -2239,7 +2416,9 @@
           },
           { merge: true }
         );
-        toast("Configurações guardadas no Firestore!", "success");
+        state.draftLogoUrl = null;
+        $("cfgLogoArquivo").value = "";
+        toast("Logo e configurações guardadas no Firestore!", "success");
       });
     }
 
