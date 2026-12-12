@@ -1,1831 +1,1998 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#e50920">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TELECOM F.C">
-<meta name="description" content="Gestão do futebol do TELECOM F.C — jogadores, partidas, presenças, pagamentos e financeiro.">
-<title>TELECOM F.C — Gestão do Futebol</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='s'%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23s)'%3E%3Crect x='10' y='4' width='44' height='56' fill='%230a0a0a'/%3E%3Crect x='10' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='19' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='28' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='37' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='46' y='4' width='9' height='56' fill='%23e50920'/%3E%3C/g%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='13' font-weight='900' fill='%23fff' stroke='%23000' stroke-width='2' paint-order='stroke' font-family='system-ui,sans-serif' letter-spacing='-0.5'%3ETFC%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z' fill='%230a0a0a' stroke='%23e50920' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='13' font-weight='900' fill='%23fff' font-family='system-ui,sans-serif'%3ETFC%3C/text%3E%3C/svg%3E">
-<link rel="manifest" id="manifestLink">
-<style>
-:root{
-  --red:#e50920;--red2:#b90018;--red3:#ff1e34;
-  --red-glow:rgba(229,9,32,.15);
-  --black:#070404;--panel:#0d0708;--panel2:#140809;
-  --line:#2c0d12;--line-strong:#4a1119;
-  --muted:#a89195;--white:#f8f0f0;
-  --green:#24b36b;--yellow:#f0b429;--blue:#4b9cff;
-  --stripe:rgba(229,9,32,.035);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;color:var(--white);
-  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;
-  min-height:100vh;
-  background-color:var(--black);
-  background-image:
-    radial-gradient(ellipse 80% 55% at 0% 0%,var(--red-glow),transparent 70%),
-    radial-gradient(ellipse 80% 55% at 100% 100%,var(--red-glow),transparent 70%),
-    repeating-linear-gradient(115deg,transparent 0 40px,var(--stripe) 40px 80px);
-  background-attachment:fixed;
-}
-body::before{
-  content:'';position:fixed;inset:0;
-  background:repeating-linear-gradient(90deg,transparent 0 12.5%,rgba(229,9,32,.015) 12.5% 25%);
-  pointer-events:none;z-index:0;
-}
-.layout,.top,.toast,.modal{position:relative;z-index:1}
-button,input,select,textarea{font:inherit}
-button{
-  cursor:pointer;border:0;border-radius:9px;padding:10px 14px;
-  background:linear-gradient(180deg,var(--red) 0%,var(--red2) 100%);
-  color:white;font-weight:700;
-  box-shadow:0 2px 10px rgba(229,9,32,.3);
-  transition:filter .15s,box-shadow .15s,transform .05s;
-}
-button:hover{filter:brightness(1.12);box-shadow:0 4px 16px rgba(229,9,32,.45)}
-button:disabled{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none}
-button.secondary{background:#2a1c1e;box-shadow:none;color:#f0dde0}
-button.secondary:hover{background:#3a2426}
-button.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--white);box-shadow:none}
-button.ghost:hover{background:rgba(229,9,32,.08)}
-button.danger{background:linear-gradient(180deg,#a81528,#7e1020);box-shadow:0 2px 10px rgba(126,16,32,.3)}
-button.small{padding:6px 9px;font-size:12px}
-button.small.ghost{padding:6px 8px}
-input,select,textarea{
-  width:100%;background:#0a0505;color:var(--white);
-  border:1px solid var(--line);border-radius:8px;padding:10px;outline:none;
-  transition:border-color .15s,box-shadow .15s;
-}
-input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,9,32,.18)}
-label{display:block;color:#d8c2c6;font-size:13px;margin:0 0 5px}
-form .field{margin-bottom:12px}
-.top{
-  position:sticky;top:0;z-index:5;
-  background:linear-gradient(180deg,#0a0505 0%,#060303 100%);
-  border-bottom:2px solid var(--red);
-  display:flex;align-items:center;gap:14px;padding:10px 18px;
-  backdrop-filter:blur(10px);
-  box-shadow:0 4px 28px rgba(229,9,32,.15);
-}
-.top::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:4px;
-  background:repeating-linear-gradient(90deg,var(--red) 0 32px,var(--black) 32px 64px);
-  pointer-events:none;
-}
-.brand{display:flex;align-items:center;gap:10px;min-width:210px}
-.brand img{
-  width:48px;height:48px;object-fit:contain;border-radius:8px;
-  background:#0a0505;padding:2px;
-  box-shadow:0 0 0 1px var(--line-strong),0 0 18px rgba(229,9,32,.2);
-}
-.brand strong{font-size:18px;letter-spacing:.5px;color:#fff}
-.brand strong .dot{color:var(--red)}
-.brand small{display:block;color:var(--muted);font-size:11px}
-.topright{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}
-aside{
-  border-right:1px solid var(--line);padding:16px 10px;
-  background:
-    repeating-linear-gradient(90deg,transparent 0 22px,rgba(229,9,32,.035) 22px 44px),
-    linear-gradient(180deg,#0a0506 0%,#060303 100%);
-  position:relative;
-}
-aside::before{
-  content:'';position:absolute;top:0;left:0;bottom:0;width:3px;
-  background:linear-gradient(180deg,var(--red) 0%,var(--red2) 100%);opacity:.45;
-}
-.navbtn{
-  display:flex;width:100%;text-align:left;align-items:center;gap:10px;
-  margin:3px 0;background:transparent;color:#d8c6c9;
-  border:1px solid transparent;font-weight:600;box-shadow:none;
-  transition:background .15s,color .15s,box-shadow .15s;
-}
-.navbtn:hover{
-  background:linear-gradient(90deg,rgba(229,9,32,.10),rgba(229,9,32,.02));
-  border-color:var(--line-strong);color:white;filter:none;box-shadow:none;
-}
-.navbtn.active,.navbtn[aria-current="page"]{
-  background:linear-gradient(90deg,#2a0810,#3a0a14);
-  border-color:var(--line-strong);color:white;
-  box-shadow:inset 3px 0 0 var(--red);
-}
-.navbtn span{width:22px;text-align:center;color:var(--red)}
-.navbtn.active span,.navbtn:hover span{color:var(--red3)}
-.main{padding:22px;max-width:1500px;width:100%;margin:auto}
-.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.pagehead h1{margin:0;font-size:26px;color:#fff}
-.pagehead h1::after{
-  content:'';display:block;width:52px;height:3px;margin-top:6px;
-  background:repeating-linear-gradient(90deg,var(--red) 0 6px,var(--black) 6px 12px);
-  border-radius:2px;
-}
-.sub{color:var(--muted);font-size:13px;margin-top:6px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-.card{
-  background:linear-gradient(155deg,#140808 0%,#0a0505 100%);
-  border:1px solid var(--line);border-top:2px solid var(--line-strong);
-  border-radius:14px;padding:16px;min-width:0;
-  box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(229,9,32,.06);
-  position:relative;
-}
-.card .metric{color:#fff;text-shadow:0 0 18px rgba(229,9,32,.35)}
-.metric{font-size:27px;font-weight:800;margin-top:7px}
-.metriclabel{color:var(--muted);font-size:12px}
-.metricicon{float:right;font-size:21px;color:var(--red);text-shadow:0 0 12px rgba(229,9,32,.7)}
-.section{margin-top:18px}
-.section h2{font-size:17px;margin:0 0 12px;color:#f4e0e4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.section h2 .count{color:var(--muted);font-size:12px;font-weight:400}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0a0505}
-table{width:100%;border-collapse:collapse;min-width:650px;background:#0d0707}
-th,td{padding:11px 12px;border-bottom:1px solid #26080d;text-align:left;font-size:13px;color:#f0dadf}
-th{
-  color:#f4dde1;background:linear-gradient(180deg,#1a0810,#120608);
-  border-bottom:1px solid var(--line-strong);font-weight:700;
-  position:sticky;top:0;text-transform:uppercase;font-size:11px;letter-spacing:.6px;
-}
-tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:rgba(229,9,32,.05)}
-.muted{color:var(--muted)}
-.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#2a1c1e;color:#e8d2d6}
-.paid,.present{background:#0f3423;color:#7df0b2}
-.pending,.waiting{background:#3f2f0c;color:#ffd66d}
-.overdue,.absent{background:#4a151b;color:#ff9aa5}
-.confirmed{background:#102a3d;color:#9bd2ff}
-.empty{padding:30px;text-align:center;color:#8a7075}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.filters>*{max-width:240px}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
-.modal.show{display:flex}
-.modalbox{
-  width:min(720px,100%);max-height:92vh;overflow:auto;
-  background:linear-gradient(155deg,#140808 0%,#0a0505 100%);
-  border:1px solid var(--line-strong);border-top:3px solid var(--red);
-  border-radius:16px;padding:20px;
-  box-shadow:0 20px 80px rgba(0,0,0,.9),0 0 0 1px rgba(229,9,32,.1);
-  outline:none;
-}
-.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}
-.modalhead h2{margin:0;font-size:20px;color:#fff}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.full{grid-column:1/-1}
-.notice{padding:12px;border:1px solid #4a1119;background:#1a0a0c;color:#f5c2ca;border-radius:10px;font-size:13px}
-.notice.danger{border-color:#7e1020;background:#2a0008;color:#ff9aa5;font-weight:600}
-.success{border-color:#175b39;background:#0c1f15;color:#9df0bf}
-.teamgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.team{border:1px solid var(--line);border-top:2px solid var(--line-strong);border-radius:13px;padding:13px;background:linear-gradient(160deg,#120708,#0a0505)}
-.team h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;color:#f4dde1}
-.playerchip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border-radius:8px;background:#18090b;border:1px solid #2c0d12;transition:border-color .15s}
-.playerchip:hover{border-color:var(--line-strong)}
-.playerchip small{color:var(--muted)}
-.balance{font-size:12px;color:var(--muted)}
-.bar{height:8px;border-radius:10px;background:#2a0f15;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2))}
-.hide{display:none!important}
-.foot{color:#6a5054;text-align:center;padding:24px;font-size:11px}
-.filebtn{
-  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;font-weight:700;
-  padding:10px 14px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1.2;border:0;
-  box-shadow:0 2px 10px rgba(229,9,32,.3);
-}
-.filebtn:hover{filter:brightness(1.12)}
-.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.toast{
-  position:fixed;bottom:20px;right:20px;
-  background:linear-gradient(155deg,#140808,#0a0505);
-  border:1px solid var(--line-strong);border-left:4px solid var(--red);
-  border-radius:10px;padding:12px 16px;z-index:50;display:none;max-width:90vw;
-  box-shadow:0 8px 24px rgba(0,0,0,.7);color:#f4dde1;
-}
-.toast.show{display:block}
-.mini{font-size:11px;color:#8a7075}
-.logo-preview-wrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
-.logo-preview{
-  width:96px;height:96px;object-fit:contain;background:#0a0505;
-  border-radius:12px;padding:6px;flex-shrink:0;
-  box-shadow:0 0 0 1px var(--line-strong),0 0 24px rgba(229,9,32,.2);
-}
-/* Zona de perigo */
-.danger-zone{border-color:#7e1020!important;border-top-color:#a81528!important;background:linear-gradient(155deg,#1a0004,#0a0002)!important}
-.danger-zone h2{color:#ff9aa5!important}
-/* Animação sorteio */
-@keyframes drawShake{
-  0%{transform:translateY(0) scale(1)}
-  20%{transform:translateY(-4px) scale(1.012)}
-  45%{transform:translateY(2px) scale(.994)}
-  70%{transform:translateY(-1px) scale(1.004)}
-  100%{transform:translateY(0) scale(1)}
-}
-@keyframes chipPop{
-  from{opacity:0;transform:translateX(-10px) scale(.96)}
-  to{opacity:1;transform:translateX(0) scale(1)}
-}
-.teamgrid.draw-anim .team{animation:drawShake .5s cubic-bezier(.34,1.56,.64,1)}
-.teamgrid.draw-anim .team:nth-child(2){animation-delay:.08s}
-.teamgrid.draw-anim .playerchip{animation:chipPop .3s ease-out backwards}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(2){animation-delay:.05s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(3){animation-delay:.10s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(4){animation-delay:.15s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(5){animation-delay:.20s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(6){animation-delay:.25s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(7){animation-delay:.30s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(8){animation-delay:.35s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(9){animation-delay:.40s}
-.teamgrid.draw-anim .team:nth-child(1) .playerchip:nth-child(10){animation-delay:.45s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(2){animation-delay:.13s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(3){animation-delay:.18s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(4){animation-delay:.23s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(5){animation-delay:.28s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(6){animation-delay:.33s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(7){animation-delay:.38s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(8){animation-delay:.43s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(9){animation-delay:.48s}
-.teamgrid.draw-anim .team:nth-child(2) .playerchip:nth-child(10){animation-delay:.53s}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:900px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .layout{grid-template-columns:1fr}
-  aside{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
-  aside::before{width:100%;height:2px;top:auto;bottom:0;background:repeating-linear-gradient(90deg,var(--red) 0 24px,var(--black) 24px 48px);opacity:.6}
-  .navbtn{white-space:nowrap;width:auto;flex:0 0 auto}
-  .navbtn span{width:auto}
-  .main{padding:15px}
-  .brand{min-width:0}
-  .brand strong{font-size:15px}
-  .top{padding:8px 10px}
-  .topright .optional{display:none}
-}
-@media(max-width:560px){
-  html{-webkit-text-size-adjust:100%}
-  body{padding-bottom:env(safe-area-inset-bottom);font-size:14px}
-  .top{min-height:58px;padding:7px 10px;gap:8px}
-  .brand{gap:7px}.brand img{width:38px;height:38px}.brand strong{font-size:14px;letter-spacing:0}.brand small{font-size:10px}
-  .topright{gap:5px}.topright button{padding:9px 10px;font-size:12px;min-height:40px}
-  .layout{display:flex;flex-direction:column;min-height:calc(100vh - 58px)}
-  aside{position:sticky;top:58px;z-index:4;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:7px 9px;background:#0a0506;border-bottom:1px solid var(--line-strong);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-  aside::before{display:none}
-  .navbtn{flex:0 0 auto;width:auto;min-height:42px;margin:0;padding:9px 11px;border-radius:9px;font-size:12px;gap:6px}
-  .navbtn span{width:auto;font-size:14px}
-  .main{padding:12px 10px 24px;max-width:100%;overflow-x:hidden}
-  .pagehead{display:block;margin-bottom:14px}.pagehead h1{font-size:22px;line-height:1.2}.pagehead .row{margin-top:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pagehead .row button{width:100%}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:11px;border-radius:11px}.metric{font-size:20px;line-height:1.2;overflow-wrap:anywhere}.metriclabel{font-size:11px}.metricicon{font-size:17px}
-  .section{margin-top:13px}.section h2{font-size:16px}
-  button{min-height:42px;padding:10px 12px;border-radius:9px}button.small{min-height:36px;padding:7px 9px}
-  input,select,textarea{font-size:16px;min-height:44px;padding:11px;border-radius:9px}textarea{min-height:86px}
-  .formgrid,.teamgrid{grid-template-columns:1fr}.full{grid-column:auto}.field{margin-bottom:10px}
-  .filters{display:grid;grid-template-columns:1fr;gap:8px}.filters>*{max-width:none;width:100%}
-  .tablewrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:10px;position:relative}
-  table{min-width:680px}th,td{padding:10px;font-size:12px;white-space:nowrap}
-  .tablewrap:after{content:'Deslize para o lado para ver todas as colunas  ›';display:block;position:sticky;left:0;width:max-content;padding:6px 9px;color:var(--muted);font-size:10px;background:#0d0707;border-top:1px solid #26080d}
-  .actions{gap:5px}.actions button{flex:0 0 auto}
-  .modal{align-items:flex-end;padding:0}.modalbox{width:100%;max-height:92dvh;border-radius:18px 18px 0 0;padding:17px 14px calc(18px + env(safe-area-inset-bottom));border-bottom:0}.modalhead{position:sticky;top:-17px;background:linear-gradient(155deg,#140808,#0a0505);padding:4px 0 11px;z-index:1}
-  .modalbox form>.row{display:grid;grid-template-columns:1fr 1fr}.modalbox form>.row button{width:100%}
-  .team{padding:10px}.playerchip{align-items:center;padding:9px;gap:5px}.playerchip>div:first-child{min-width:0}.playerchip b{overflow-wrap:anywhere}
-  .between{align-items:flex-start;flex-wrap:wrap}.between h2{margin-bottom:0}
-  .notice{font-size:12px;padding:10px}.foot{padding:16px 8px}
-  .logo-preview{width:80px;height:80px}
-}
-@media(max-width:360px){.grid{grid-template-columns:1fr}.topright .optional{display:none}.brand small{display:none}.pagehead .row{grid-template-columns:1fr}}
-@media(hover:none){button:hover{filter:none}button:active,.navbtn:active{transform:scale(.98)}}
-@media print{
-  .top,aside,.toast,.modal,.foot,.pagehead .row,button,.filebtn{display:none!important}
-  body{background:#fff;color:#000}
-  body::before{display:none}
-  .layout{display:block}
-  .main{padding:0;max-width:none}
-  .card,.tablewrap,table{background:#fff;border-color:#ccc;box-shadow:none}
-  th{background:#f0f0f0;color:#000}
-  .pill{background:#eee;color:#000}
-  .metric{color:#000;text-shadow:none}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELECOM F.C. - Gestão de Futebol Amador</title>
+  <style>
+    :root {
+      --primary: #0f3d2e;
+      --primary-light: #195c46;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #0284c7;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ==================== TELA DE AUTENTICAÇÃO (#authScreen) ==================== */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, #071f17 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-brand h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .auth-brand p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    /* ==================== BOTÕES E BADGES ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge-admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-player {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-open {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-closed {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .badge-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ==================== APLICAÇÃO PRINCIPAL (#mainAppWrapper) ==================== */
+    #mainAppWrapper {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .nav-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .table th,
+    .table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .match-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .presence-list {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    .presence-list li {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-add-presence {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-add-presence select {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .scoreboard {
+      font-size: 1.2rem;
+      margin: 6px 0;
+      color: var(--primary);
+    }
+
+    /* ==================== TOAST NOTIFICAÇÃO ==================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      background: #15803d;
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <img id="clubLogo" alt="Escudo do clube" width="48" height="48" decoding="async"
-         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='s'%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23s)'%3E%3Crect x='10' y='4' width='44' height='56' fill='%230a0a0a'/%3E%3Crect x='10' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='19' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='28' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='37' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='46' y='4' width='9' height='56' fill='%23e50920'/%3E%3C/g%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='13' font-weight='900' fill='%23fff' stroke='%23000' stroke-width='2' paint-order='stroke' font-family='system-ui,sans-serif' letter-spacing='-0.5'%3ETFC%3C/text%3E%3C/svg%3E">
-    <div><strong><span id="brandName">TELECOM F.C</span><span class="dot">.</span></strong><small>🔴⚫ Rossoneri • Gestão do futebol</small></div>
-  </div>
-    <div class="topright">
-    <span id="userBadge" class="pill" style="align-self:center"></span>
-    <button class="secondary optional admin-only" data-action="backup" aria-label="Backup dos dados">Backup</button>
-    <button class="admin-only" data-action="new-match">＋ Nova partida</button>
-    <button class="ghost small" onclick="logoutUser()">Sair</button>
-  </div>
-</header>
-<div class="layout">
-  <aside id="nav" aria-label="Navegação principal">
-    <button class="navbtn active" data-page="dashboard" aria-current="page"><span aria-hidden="true">▦</span> Painel</button>
-    <button class="navbtn" data-page="members"><span aria-hidden="true">♟</span> Jogadores</button>
-    <button class="navbtn" data-page="matches"><span aria-hidden="true">⚽</span> Partidas</button>
-    <button class="navbtn" data-page="attendance"><span aria-hidden="true">✓</span> Presenças</button>
-    <button class="navbtn" data-page="teams"><span aria-hidden="true">♜</span> Montar equipes</button>
-    <button class="navbtn" data-page="payments"><span aria-hidden="true">R$</span> Pagamentos</button>
-    <button class="navbtn" data-page="finance"><span aria-hidden="true">▤</span> Financeiro</button>
-    <button class="navbtn" data-page="history"><span aria-hidden="true">◷</span> Histórico</button>
-    <button class="navbtn" data-page="reports"><span aria-hidden="true">▧</span> Relatórios</button>
-    <button class="navbtn" data-page="settings"><span aria-hidden="true">⚙</span> Configurações</button>
-  </aside>
-  <main class="main" id="app" aria-live="polite"></main>
-</div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
-  <div class="modalbox" tabindex="-1">
-    <div class="modalhead">
-      <h2 id="modalTitle"></h2>
-      <button class="secondary small" data-action="close-modal" aria-label="Fechar">✕</button>
-    </div>
-    <div id="modalBody"></div>
-  </div>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
-"use strict";
-
-/* ==========================================================================
-   Constantes e utilitários
-   ========================================================================== */
-const DB_NAME = 'telecom_fc_db';
-const DB_VERSION = 1;
-const STORES = ['members', 'matches', 'attendance', 'payments', 'expenses', 'settings'];
-const DEFAULT_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='s'%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23s)'%3E%3Crect x='10' y='4' width='44' height='56' fill='%230a0a0a'/%3E%3Crect x='10' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='19' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='28' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='37' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='46' y='4' width='9' height='56' fill='%23e50920'/%3E%3C/g%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='13' font-weight='900' fill='%23fff' stroke='%23000' stroke-width='2' paint-order='stroke' font-family='system-ui,sans-serif' letter-spacing='-0.5'%3ETFC%3C/text%3E%3C/svg%3E";
-const DEFAULT_SETTINGS = { fee:15, capacity:20, teamSize:10, clubName:'TELECOM F.C' };
-const MAX_LOGO_MB = 5;
-const LOGO_MAX_DIM = 512;
-
-const $ = s => document.querySelector(s);
-const $$ = s => Array.from(document.querySelectorAll(s));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const money = n => (Number(n) || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-const dateBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
-function today(){
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-const debounce = (fn, ms=200) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-const byName = (a,b) => (a.name||'').localeCompare(b.name||'', 'pt-BR', { sensitivity:'base' });
-const byDateDesc = (a,b) => (b.date||'').localeCompare(a.date||'');
-const byDateAsc  = (a,b) => (a.date||'').localeCompare(b.date||'');
-function detectImageType(dataUrl){
-  if (!dataUrl) return 'image/svg+xml';
-  if (dataUrl.startsWith('data:image/svg'))  return 'image/svg+xml';
-  if (dataUrl.startsWith('data:image/png'))  return 'image/png';
-  if (dataUrl.startsWith('data:image/jpeg')) return 'image/jpeg';
-  if (dataUrl.startsWith('data:image/webp')) return 'image/webp';
-  return 'image/png';
-}
-function shuffleArray(arr){
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-/* ==========================================================================
-   IndexedDB
-   ========================================================================== */
-let db;
-function openDB(){
-  return new Promise((resolve, reject) => {
-    let req;
-    try { req = indexedDB.open(DB_NAME, DB_VERSION); }
-    catch (e) { reject(e); return; }
-    req.onupgradeneeded = () => {
-      const d = req.result;
-      for (const s of STORES) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath:'id', autoIncrement:true });
-    };
-    req.onsuccess = () => {
-      db = req.result;
-      db.onversionchange = () => { db.close(); toast('App atualizado em outra aba. Recarregue a página.'); };
-      resolve(db);
-    };
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error('Banco bloqueado por outra aba. Feche as outras abas.'));
-  });
-}
-function all(store){
-  return new Promise((res, rej) => {
-    const r = db.transaction(store).objectStore(store).getAll();
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-function put(store, obj){
-  const record = { ...obj };
-  if (record.id === undefined || record.id === null) delete record.id;
-  return new Promise((resolve, reject) => {
-    let tx;
-    try {
-      tx = db.transaction(store, 'readwrite');
-      const req = tx.objectStore(store).put(record);
-      let generatedId;
-      req.onsuccess = () => { generatedId = req.result; };
-      req.onerror = () => reject(req.error || new Error('Falha ao gravar.'));
-      tx.oncomplete = () => resolve(generatedId);
-      tx.onerror = () => reject(tx.error || new Error('Transação falhou.'));
-      tx.onabort = () => reject(tx.error || new Error('Gravação cancelada.'));
-    } catch (e) { reject(e); }
-  });
-}
-function del(store, id){
-  id = Number(id);
-  return new Promise((res, rej) => {
-    if (!Number.isFinite(id)) return rej(new Error('ID inválido.'));
-    const tx = db.transaction(store, 'readwrite');
-    const r = tx.objectStore(store).delete(id);
-    r.onsuccess = () => res();
-    r.onerror = () => rej(r.error);
-  });
-}
-function tx(stores, mode, fn){
-  return new Promise((resolve, reject) => {
-    let t;
-    try { t = db.transaction(stores, mode); }
-    catch (e) { return reject(e); }
-    try { fn(t); }
-    catch (e) { try { t.abort(); } catch(_){} return reject(e); }
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error || new Error('Transação abortada.'));
-  });
-}
-
-/* ==========================================================================
-   Estado + índices
-   ========================================================================== */
-const state = {
-  page:'dashboard',
-  members:[], matches:[], attendance:[], payments:[], expenses:[],
-  settings: { ...DEFAULT_SETTINGS },
-  currentMatch:null, teamA:[], teamB:[], lastBackup:null,
-  drawCount:0,
-  mIdx:new Map(), attIdx:new Map(), payIdx:new Map()
-};
-let pendingLogo = undefined;
-
-function buildIndexes(){
-  state.mIdx.clear();
-  for (const m of state.members) state.mIdx.set(m.id, m);
-  state.attIdx.clear();
-  for (const a of state.attendance) state.attIdx.set(`${a.matchId}:${a.memberId}`, a);
-  state.payIdx.clear();
-  for (const p of state.payments) {
-    const k = `${p.matchId}:${p.memberId}`;
-    if (!state.payIdx.has(k)) state.payIdx.set(k, []);
-    state.payIdx.get(k).push(p);
-  }
-}
-async function refresh(){
-  try {
-    const [m, ma, at, pa, ex] = await Promise.all(STORES.slice(0,5).map(all));
-    state.members = m; state.matches = ma; state.attendance = at;
-    state.payments = pa; state.expenses = ex;
-    const ss = await all('settings');
-    state.settings = ss[0] ? { ...DEFAULT_SETTINGS, ...ss[0] } : { ...DEFAULT_SETTINGS };
-    buildIndexes();
-    if (state.currentMatch && !match(state.currentMatch)) state.currentMatch = null;
-  } catch (e) { console.error('refresh:', e); toast('Erro ao carregar dados: ' + (e?.message || e)); }
-}
-
-const member = id => state.mIdx.get(Number(id));
-const match  = id => state.matches.find(x => x.id === Number(id));
-function attendanceFor(mid){ return state.attendance.filter(a => a.matchId === Number(mid)); }
-function confirmed(mid){
-  const seen = new Set();
-  return attendanceFor(mid)
-    .filter(a => a.status === 'Confirmado' && !seen.has(a.memberId) && seen.add(a.memberId))
-    .map(a => member(a.memberId)).filter(Boolean);
-}
-function payFor(mid, midMember){ return state.payIdx.get(`${Number(mid)}:${Number(midMember)}`) || []; }
-function paidAmount(mid, midMember){ return payFor(mid, midMember).reduce((s,p) => s + Number(p.amount||0), 0); }
-function dueFor(mid, midMember){
-  const m = match(mid);
-  return Math.max(0, Number(m?.fee ?? state.settings.fee) - paidAmount(mid, midMember));
-}
-function statusPay(mid, midMember){
-  const paid = paidAmount(mid, midMember);
-  const due  = dueFor(mid, midMember);
-  const m    = match(mid);
-  if (due <= 0) return 'Pago';
-  if (m && m.status === 'Realizada' && m.date < today()) return 'Atrasado';
-  if (paid > 0) return 'Parcial';
-  return 'Pendente';
-}
-function statusClass(st){
-  return st === 'Pago' ? 'paid'
-       : st === 'Parcial' ? 'waiting'
-       : st === 'Atrasado' ? 'overdue'
-       : 'pending';
-}
-
-/* ==========================================================================
-   Toast + Modal + confirm
-   ========================================================================== */
-function toast(msg){
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 3400);
-}
-let lastFocus = null;
-function openModal(title, body){
-  lastFocus = document.activeElement;
-  $('#modalTitle').textContent = title;
-  $('#modalBody').innerHTML = body;
-  const m = $('#modal');
-  m.classList.add('show');
-  m.setAttribute('aria-hidden','false');
-  document.body.style.overflow = 'hidden';
-  const first = m.querySelector('input:not([type=hidden]),select,textarea,[data-autofocus],button:not([data-action="close-modal"])') || m.querySelector('button');
-  setTimeout(() => first?.focus(), 0);
-}
-function closeModal(){
-  const m = $('#modal');
-  if (!m.classList.contains('show')) return;
-  m.classList.remove('show');
-  m.setAttribute('aria-hidden','true');
-  document.body.style.overflow = '';
-  lastFocus?.focus?.();
-  lastFocus = null;
-}
-$('#modal').addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); return; }
-  if (e.key !== 'Tab') return;
-  const f = $$('#modal a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')
-    .filter(el => el.offsetParent !== null);
-  if (!f.length) return;
-  const first = f[0], last = f[f.length-1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
-function confirmDialog(title, message){
-  return new Promise(resolve => {
-    openModal(title, `
-      <p>${esc(message)}</p>
-      <div class="row" style="justify-content:flex-end;margin-top:16px">
-        <button type="button" class="secondary" id="confirmNo">Cancelar</button>
-        <button type="button" class="danger" id="confirmYes" data-autofocus>Confirmar</button>
-      </div>`);
-    $('#confirmNo').onclick = () => { closeModal(); resolve(false); };
-    $('#confirmYes').onclick = () => { closeModal(); resolve(true); };
-  });
-}
-
-/* ==========================================================================
-   Branding
-   ========================================================================== */
-function applyBranding(){
-  const rawName = state.settings.clubName || DEFAULT_SETTINGS.clubName;
-  const displayName = rawName.replace(/\.+$/, '');
-  const logo = state.settings.logo || DEFAULT_LOGO;
-  const nameEl = $('#brandName');
-  if (nameEl) nameEl.textContent = displayName;
-  const imgEl = $('#clubLogo');
-  if (imgEl) { imgEl.src = logo; imgEl.alt = 'Escudo do ' + displayName; }
-  document.title = `${displayName} — Gestão do Futebol`;
-  const fav = document.querySelector('link[rel="icon"]');
-  if (fav) { fav.href = logo; fav.type = detectImageType(logo); }
-  const touch = document.querySelector('link[rel="apple-touch-icon"]');
-  if (touch) touch.href = logo;
-  setupManifest();
-}
-
-function compressImage(file, maxDim, quality){
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return reject(new Error('Imagem inválida.'));
-        const ratio = Math.min(1, maxDim / Math.max(w, h));
-        const width  = Math.max(1, Math.round(w * ratio));
-        const height = Math.max(1, Math.round(h * ratio));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Navegador não suporta canvas.'));
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, width, height);
-        let dataUrl = '';
-        try { dataUrl = canvas.toDataURL('image/webp', quality); } catch (_) {}
-        if (!dataUrl || dataUrl === 'data:,' || !dataUrl.startsWith('data:image/')) {
-          try { dataUrl = canvas.toDataURL('image/png'); } catch (_) {}
-        }
-        if (!dataUrl) return reject(new Error('Falha ao gerar imagem.'));
-        resolve(dataUrl);
-      };
-      img.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
-      img.src = reader.result;
-    };
-    reader.onerror = () => reject(reader.error || new Error('Erro de leitura.'));
-    reader.readAsDataURL(file);
-  });
-}
-
-async function handleLogoUpload(input){
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
-  if (!file.type.startsWith('image/')) { toast('Selecione um arquivo de imagem.'); return; }
-  if (file.size > MAX_LOGO_MB * 1024 * 1024) { toast(`Imagem muito grande (máx ${MAX_LOGO_MB} MB).`); return; }
-  try {
-    const dataUrl = await compressImage(file, LOGO_MAX_DIM, 0.9);
-    pendingLogo = dataUrl;
-    redraw();
-    toast('Logo carregado. Clique em "Salvar configurações".');
-  } catch (e) { console.error(e); toast('Erro ao processar imagem: ' + (e?.message || e)); }
-}
-
-/* ==========================================================================
-   Render + navegação
-   ========================================================================== */
-const pages = {
-  dashboard, members:membersPage, matches:matchesPage, attendance:attendancePage,
-  teams:teamsPage, payments:paymentsPage, finance:financePage, history:historyPage,
-  reports:reportsPage, settings:settingsPage
-};
-function pageHead(title, sub, actions=''){
-  return `<div class="pagehead"><div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div></div><div class="row">${actions}</div></div>`;
-}
-async function render(){ await refresh(); redraw(); applyBranding(); }
-function redraw(){ $('#app').innerHTML = (pages[state.page] || dashboard)(); applyBranding(); }
-function nav(page){
-  if (state.page === 'settings' && page !== 'settings') pendingLogo = undefined;
-  state.page = page;
-  for (const b of $$('.navbtn')) {
-    const active = b.dataset.page === page;
-    b.classList.toggle('active', active);
-    if (active) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
-  }
-  render();
-}
-for (const b of $$('.navbtn')) b.addEventListener('click', () => nav(b.dataset.page));
-
-/* ==========================================================================
-   Delegação de eventos
-   ========================================================================== */
-const actions = {
-  'close-modal':    () => closeModal(),
-  'nav':            page => nav(page),
-  'backup':         () => openBackup(),
-  'backup-export':  () => exportBackup(),
-  'print':          () => window.print(),
-
-  'new-match':      () => matchForm(),
-  'match-form':     id => matchForm(id ? Number(id) : undefined),
-  'match-open':     id => openMatch(Number(id)),
-  'match-delete':   id => deleteMatch(Number(id)),
-
-  'member-form':    id => memberForm(id ? Number(id) : undefined),
-  'member-delete':  id => deleteMember(Number(id)),
-
-  'att-set':        (id, el) => setAttendanceAction(id, el.dataset.memberId, el.dataset.status),
-  'att-remove':     (id, el) => removeAttendance(id, el.dataset.memberId),
-  'att-clear':      id => clearAttendance(id),
-
-  'team-generate':  () => generateTeams(),
-  'team-clear':     () => { state.teamA = []; state.teamB = []; redraw(); toast('Times limpos.'); },
-  'team-move':      (id, el) => teamMove(el.dataset.playerId),
-
-  /* Pagamentos */
-  'pay-create':     () => paymentFormFree(),
-  'pay-form':       (id, el) => paymentForm(id, el.dataset.memberId),
-  'pay-edit':       (id, el) => paymentForm(el.dataset.matchId, el.dataset.memberId, id),
-  'pay-list':       (id, el) => paymentList(id, el.dataset.memberId),
-  'pay-delete':     id => deletePayment(Number(id)),
-
-  /* Despesas */
-  'expense-form':   id => expenseForm(id ? Number(id) : undefined),
-  'expense-delete': id => deleteExpense(Number(id)),
-
-  /* Reset */
-  'finance-reset':  () => resetFinance(),
-  'reset-attendance': () => resetAttendance(),
-  'reset-all':      () => resetAll(),
-
-  'logo-reset':     () => {
-    pendingLogo = null;
-    redraw();
-    toast('Logo padrão selecionado. Clique em "Salvar configurações".');
-  }
-};
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-action]');
-  if (!el) return;
-  const fn = actions[el.dataset.action];
-  if (!fn) return;
-  e.preventDefault();
-  fn(el.dataset.id, el);
-});
-document.addEventListener('change', e => {
-  if (e.target.matches('#logoInput')) { handleLogoUpload(e.target); return; }
-  const el = e.target.closest('[data-current-match]');
-  if (!el) return;
-  state.currentMatch = Number(el.value) || null;
-  if (el.dataset.resetTeams !== undefined) { state.teamA = []; state.teamB = []; }
-  redraw();
-});
-document.addEventListener('change', e => { if (e.target.matches('#memberFilter')) filterMembers(); });
-const debouncedFilter = debounce(filterMembers, 200);
-document.addEventListener('input', e => { if (e.target.matches('#memberSearch')) debouncedFilter(); });
-document.addEventListener('submit', e => {
-  const f = e.target;
-  switch (f.id) {
-    case 'memberForm':  return saveMember(e, f.dataset.editId);
-    case 'matchForm':   return saveMatch(e,  f.dataset.editId);
-    case 'payForm':     return savePayment(e);
-    case 'freePayForm': return saveFreePayment(e);
-    case 'expForm':     return saveExpense(e);
-    case 'setForm':     return saveSettings(e);
-  }
-});
-
-/* ==========================================================================
-   PAINEL
-   ========================================================================== */
-function dashboard(){
-  const active = state.members.filter(m => m.status !== 'Inativo').length;
-  const realized = state.matches.filter(m => m.status === 'Realizada').length;
-  const income = state.payments.reduce((s,p) => s + Number(p.amount||0), 0);
-  const expenses = state.expenses.reduce((s,e) => s + Number(e.amount||0), 0);
-  let pending = 0;
-  for (const m of state.matches) for (const p of confirmed(m.id)) pending += dueFor(m.id, p.id);
-  const upcoming = state.matches.filter(m => m.status !== 'Cancelada' && m.date >= today()).sort(byDateAsc)[0];
-  const clubName = state.settings.clubName || DEFAULT_SETTINGS.clubName;
-  return `${pageHead('Painel de controle', `Resumo geral do ${clubName}`, `<button data-action="member-form">＋ Cadastrar jogador</button>`)}
-    <div class="grid">
-      <div class="card"><span class="metricicon" aria-hidden="true">♟</span><div class="metric">${active}</div><div class="metriclabel">Jogadores ativos</div></div>
-      <div class="card"><span class="metricicon" aria-hidden="true">⚽</span><div class="metric">${realized}</div><div class="metriclabel">Partidas realizadas</div></div>
-      <div class="card"><span class="metricicon" aria-hidden="true">R$</span><div class="metric">${money(income)}</div><div class="metriclabel">Total arrecadado</div></div>
-      <div class="card"><span class="metricicon" aria-hidden="true">⌛</span><div class="metric">${money(pending)}</div><div class="metriclabel">Contribuições pendentes</div></div>
-    </div>
-    <div class="grid section">
-      <div class="card"><div class="metric">${money(income-expenses)}</div><div class="metriclabel">Saldo geral</div></div>
-      <div class="card"><div class="metric">${state.members.length}</div><div class="metriclabel">Total de cadastrados</div></div>
-      <div class="card"><div class="metric">${state.matches.length}</div><div class="metriclabel">Partidas cadastradas</div></div>
-      <div class="card"><div class="metric">${state.expenses.length}</div><div class="metriclabel">Despesas registradas</div></div>
-    </div>
-    <div class="section card">
-      <div class="between"><h2>Próxima partida</h2><button class="small" data-action="new-match">＋ Criar partida</button></div>
-      ${upcoming
-        ? `<h3>${esc(upcoming.title || 'Jogo do ' + clubName)}</h3>
-           <p class="muted">${dateBR(upcoming.date)} • ${esc(upcoming.time || 'Horário não definido')} • ${esc(upcoming.location || 'Local não definido')}</p>
-           <div class="row">
-             <span class="pill confirmed">${confirmed(upcoming.id).length}/${upcoming.capacity} confirmados</span>
-             <span class="pill">Contribuição: ${money(upcoming.fee ?? state.settings.fee)}</span>
-           </div>
-           <div class="row" style="margin-top:10px">
-             <button class="small" data-action="match-open" data-id="${upcoming.id}">Gerenciar</button>
-             <button class="small secondary" data-action="match-form" data-id="${upcoming.id}">Editar</button>
-             <button class="small danger" data-action="match-delete" data-id="${upcoming.id}">Excluir</button>
-           </div>`
-        : '<div class="empty">Nenhuma partida futura cadastrada.</div>'}
-    </div>
-    <div class="section card">
-      <h2>Acesso rápido</h2>
-      <div class="row">
-        <button data-action="nav" data-id="attendance">Confirmar presenças</button>
-        <button data-action="nav" data-id="teams">Montar equipes</button>
-        <button data-action="nav" data-id="payments">Registrar pagamento</button>
-        <button class="secondary" data-action="backup">Backup dos dados</button>
+  <!-- ==================== TELA DE LOGIN E CADASTRO ==================== -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>⚽ TELECOM F.C.</h1>
+        <p>Gestão de Futebol Amador • Tempo Real</p>
       </div>
-    </div>`;
-}
 
-/* ==========================================================================
-   JOGADORES
-   ========================================================================== */
-function membersPage(){
-  return `${pageHead('Jogadores','Cadastro e acompanhamento dos membros', `<button data-action="member-form">＋ Novo jogador</button>`)}
-    <div class="filters">
-      <input id="memberSearch" placeholder="Buscar por nome..." aria-label="Buscar jogador por nome">
-      <select id="memberFilter" aria-label="Filtrar por status">
-        <option value="">Todos os status</option>
-        <option>Ativo</option>
-        <option>Inativo</option>
-      </select>
-    </div>
-    <div id="memberTable">${memberTable(state.members.slice().sort(byName))}</div>`;
-}
-function memberTable(list){
-  if (!list.length) return '<div class="empty">Nenhum jogador cadastrado.</div>';
-  return `<div class="tablewrap"><table>
-    <thead><tr><th>Nome</th><th>Posição</th><th>Camisa</th><th>Nível</th><th>WhatsApp</th><th>Status</th><th>Ações</th></tr></thead>
-    <tbody>${list.map(m => `<tr>
-      <td><b>${esc(m.name)}</b></td>
-      <td>${esc(m.position || '—')}</td>
-      <td>${esc(m.number || '—')}</td>
-      <td>${esc(m.skill || '—')}</td>
-      <td>${esc(m.phone || '—')}</td>
-      <td><span class="pill ${m.status === 'Ativo' ? 'paid' : 'overdue'}">${esc(m.status)}</span></td>
-      <td><div class="actions">
-        <button class="small secondary" data-action="member-form" data-id="${m.id}">✏ Editar</button>
-        <button class="small danger" data-action="member-delete" data-id="${m.id}">🗑 Excluir</button>
-      </div></td>
-    </tr>`).join('')}</tbody></table></div>`;
-}
-function filterMembers(){
-  const q = ($('#memberSearch')?.value || '').toLowerCase();
-  const f = $('#memberFilter')?.value || '';
-  const t = $('#memberTable');
-  if (!t) return;
-  t.innerHTML = memberTable(
-    state.members.filter(m => (m.name || '').toLowerCase().includes(q) && (!f || m.status === f)).sort(byName)
-  );
-}
-function memberForm(id){
-  const m = id ? member(id) : { name:'', position:'Meio-campo', skill:'Intermediário', status:'Ativo', created: today() };
-  if (!m) return;
-  openModal(id ? 'Editar jogador' : 'Cadastrar jogador', `
-    <form id="memberForm" data-edit-id="${id || ''}" novalidate>
-      <div class="formgrid">
-        <div class="field"><label for="m-name">Nome completo *</label><input id="m-name" name="name" required autocomplete="off" value="${esc(m.name)}"></div>
-        <div class="field"><label for="m-phone">WhatsApp</label><input id="m-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" value="${esc(m.phone||'')}"></div>
-        <div class="field"><label for="m-position">Posição principal</label><select id="m-position" name="position">${['Goleiro','Defesa','Meio-campo','Atacante'].map(x => `<option ${m.position===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div class="field"><label for="m-secondary">Posição secundária</label><select id="m-secondary" name="secondary"><option value="">Nenhuma</option>${['Goleiro','Defesa','Meio-campo','Atacante'].map(x => `<option ${m.secondary===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div class="field"><label for="m-number">Número da camisa</label><input id="m-number" name="number" type="number" min="0" value="${esc(m.number||'')}"></div>
-        <div class="field"><label for="m-skill">Nível técnico</label><select id="m-skill" name="skill">${['Iniciante','Intermediário','Avançado'].map(x => `<option ${m.skill===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div class="field"><label for="m-status">Status</label><select id="m-status" name="status"><option ${m.status==='Ativo'?'selected':''}>Ativo</option><option ${m.status==='Inativo'?'selected':''}>Inativo</option></select></div>
-        <div class="field"><label for="m-created">Data de cadastro</label><input id="m-created" name="created" type="date" value="${m.created||today()}"></div>
-        <div class="field full"><label for="m-notes">Observações</label><textarea id="m-notes" name="notes">${esc(m.notes||'')}</textarea></div>
+      <div class="auth-tabs">
+        <button type="button" id="btnTabLogin" class="auth-tab-btn active">Entrar</button>
+        <button type="button" id="btnTabRegister" class="auth-tab-btn">Criar Conta</button>
       </div>
-      <div class="row"><button type="submit">${id ? 'Salvar alterações' : 'Cadastrar jogador'}</button><button type="button" class="secondary" data-action="close-modal">Cancelar</button></div>
-    </form>`);
-}
-async function saveMember(e, editId){
-  e.preventDefault();
-  const o = Object.fromEntries(new FormData(e.target).entries());
-  o.name = (o.name || '').trim();
-  if (!o.name) { toast('Informe o nome do jogador.'); return; }
-  const numericId = editId ? Number(editId) : null;
-  if (state.members.find(x => x.id !== numericId && (x.name||'').toLowerCase() === o.name.toLowerCase())) { toast('Já existe jogador com esse nome.'); return; }
-  if (o.number && state.members.find(x => x.id !== numericId && String(x.number) === String(o.number))) { toast('Número de camisa já usado.'); return; }
-  if (numericId) o.id = numericId; else delete o.id;
-  try {
-    await put('members', o);
-    closeModal();
-    toast(numericId ? 'Jogador atualizado.' : 'Jogador cadastrado com sucesso.');
-    await render();
-  } catch (err) { console.error(err); toast('Erro ao salvar: ' + (err?.message || err)); }
-}
-async function deleteMember(id){
-  const m = member(id);
-  if (!m) return;
-  const hasHistory = state.attendance.some(a => a.memberId === id) || state.payments.some(p => p.memberId === id);
-  if (!hasHistory) {
-    const ok = await confirmDialog('Excluir jogador?', `Excluir "${m.name}" permanentemente?`);
-    if (!ok) return;
-    try { await del('members', id); toast('Jogador excluído.'); await render(); }
-    catch (e) { toast('Erro: ' + e.message); }
-    return;
-  }
-  openModal('Remover jogador', `
-    <p><b>${esc(m.name)}</b> tem histórico de presenças/pagamentos.</p>
-    <p class="muted">Recomendado: apenas desativar. Excluir remove o cadastro (o histórico fica órfão).</p>
-    <div class="row" style="justify-content:flex-end;margin-top:16px">
-      <button type="button" class="secondary" data-action="close-modal">Cancelar</button>
-      <button type="button" class="danger" id="forceDelete">Excluir mesmo assim</button>
-      <button type="button" id="deactivate" data-autofocus>Apenas desativar</button>
-    </div>`);
-  $('#deactivate').onclick = async () => {
-    try { await put('members', { ...m, status:'Inativo' }); closeModal(); toast('Jogador desativado.'); await render(); }
-    catch (e) { toast('Erro: ' + e.message); }
-  };
-  $('#forceDelete').onclick = async () => {
-    try { await del('members', id); closeModal(); toast('Jogador excluído.'); await render(); }
-    catch (e) { toast('Erro: ' + e.message); }
-  };
-}
 
-/* ==========================================================================
-   PARTIDAS
-   ========================================================================== */
-function matchesPage(){
-  const list = state.matches.slice().sort(byDateDesc);
-  return `${pageHead('Partidas','Cadastro e gestão dos jogos', `<button data-action="new-match">＋ Nova partida</button>`)}
-    ${list.length ? `<div class="tablewrap"><table>
-      <thead><tr><th>Data</th><th>Título</th><th>Local</th><th>Horário</th><th>Confirmados</th><th>Status</th><th>Ações</th></tr></thead>
-      <tbody>${list.map(m => {
-        const cls = m.status === 'Cancelada' ? 'overdue' : m.status === 'Realizada' ? 'paid' : 'confirmed';
-        return `<tr>
-          <td>${dateBR(m.date)}</td>
-          <td><b>${esc(m.title || 'Jogo')}</b></td>
-          <td>${esc(m.location || '—')}</td>
-          <td>${esc(m.time || '—')}</td>
-          <td>${confirmed(m.id).length}/${m.capacity}</td>
-          <td><span class="pill ${cls}">${esc(m.status || 'Agendada')}</span></td>
-          <td><div class="actions">
-            <button class="small" data-action="match-open" data-id="${m.id}">Gerenciar</button>
-            <button class="small secondary" data-action="match-form" data-id="${m.id}">✏ Editar</button>
-            <button class="small danger" data-action="match-delete" data-id="${m.id}">🗑 Excluir</button>
-          </div></td>
-        </tr>`;
-      }).join('')}</tbody></table></div>` : '<div class="empty">Nenhuma partida cadastrada. Clique em "Nova partida".</div>'}`;
-}
-function matchForm(id){
-  const m = id ? match(id) : { date:today(), time:'20:00', fee:state.settings.fee, capacity:state.settings.capacity, teamSize:state.settings.teamSize, status:'Agendada' };
-  if (!m) return;
-  openModal(id ? 'Editar partida' : 'Nova partida', `
-    <form id="matchForm" data-edit-id="${id || ''}">
-      <div class="formgrid">
-        <div class="field full"><label for="mt-title">Título</label><input id="mt-title" name="title" placeholder="Jogo de sábado" value="${esc(m.title||'')}"></div>
-        <div class="field"><label for="mt-date">Data *</label><input id="mt-date" name="date" type="date" required value="${m.date||today()}"></div>
-        <div class="field"><label for="mt-time">Horário</label><input id="mt-time" name="time" type="time" value="${esc(m.time||'')}"></div>
-        <div class="field"><label for="mt-location">Local</label><input id="mt-location" name="location" value="${esc(m.location||'')}"></div>
-        <div class="field"><label for="mt-fee">Contribuição (R$)</label><input id="mt-fee" name="fee" type="number" step="0.01" min="0" value="${Number(m.fee ?? state.settings.fee).toFixed(2)}"></div>
-        <div class="field"><label for="mt-capacity">Capacidade</label><input id="mt-capacity" name="capacity" type="number" min="1" value="${m.capacity||state.settings.capacity}"></div>
-        <div class="field"><label for="mt-teamsize">Tamanho de cada time</label><input id="mt-teamsize" name="teamSize" type="number" min="1" value="${m.teamSize||state.settings.teamSize}"></div>
-        <div class="field"><label for="mt-status">Status</label><select id="mt-status" name="status">${['Agendada','Realizada','Cancelada'].map(x => `<option ${m.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div class="field full"><label for="mt-notes">Observações</label><textarea id="mt-notes" name="notes">${esc(m.notes||'')}</textarea></div>
-      </div>
-      <div class="row"><button type="submit">${id ? 'Salvar alterações' : 'Criar partida'}</button><button type="button" class="secondary" data-action="close-modal">Cancelar</button></div>
-    </form>`);
-}
-async function saveMatch(e, editId){
-  e.preventDefault();
-  const o = Object.fromEntries(new FormData(e.target).entries());
-  if (!o.date) { toast('Informe a data.'); return; }
-  o.fee = Number(o.fee) || 0;
-  o.capacity = Number(o.capacity) || state.settings.capacity;
-  o.teamSize = Number(o.teamSize) || state.settings.teamSize;
-  if (editId) o.id = Number(editId); else delete o.id;
-  try { await put('matches', o); closeModal(); toast(editId ? 'Partida atualizada.' : 'Partida criada.'); await render(); }
-  catch (err) { console.error(err); toast('Erro ao salvar: ' + (err?.message || err)); }
-}
-async function deleteMatch(id){
-  const ok = await confirmDialog('Excluir partida?', 'Presenças e pagamentos desta partida ficam órfãos nos relatórios por partida.');
-  if (!ok) return;
-  try { await del('matches', id); toast('Partida excluída.'); await render(); }
-  catch (e) { toast('Erro: ' + e.message); }
-}
-function openMatch(id){ state.currentMatch = Number(id); nav('attendance'); }
-
-/* ==========================================================================
-   PRESENÇAS
-   ========================================================================== */
-function attendancePage(){
-  if (!state.matches.length) return `${pageHead('Presenças','Controle de presença por partida')}<div class="empty">Cadastre uma partida primeiro.</div>`;
-  const sorted = state.matches.slice().sort(byDateDesc);
-  const cur = state.currentMatch ? match(state.currentMatch) : sorted[0];
-  if (!cur) return '';
-  state.currentMatch = cur.id;
-  const statusByMember = new Map(attendanceFor(cur.id).map(a => [a.memberId, a.status]));
-  const active = state.members.filter(m => m.status === 'Ativo').sort(byName);
-  const totalAtt = attendanceFor(cur.id).length;
-  return `${pageHead('Presenças','Confirme ou registre presença por partida',
-      `<button class="small danger" data-action="att-clear" data-id="${cur.id}" ${totalAtt === 0 ? 'disabled' : ''}>🗑 Limpar presenças</button>`)}
-    <div class="filters">
-      <select data-current-match aria-label="Selecionar partida">
-        ${sorted.map(m => `<option value="${m.id}" ${m.id === cur.id ? 'selected' : ''}>${dateBR(m.date)} — ${esc(m.title || 'Jogo')}</option>`).join('')}
-      </select>
-      <span class="pill confirmed">${confirmed(cur.id).length}/${cur.capacity} confirmados</span>
-      <span class="pill">Contribuição: ${money(cur.fee ?? state.settings.fee)}</span>
-    </div>
-    ${active.length === 0 ? '<div class="empty">Nenhum jogador ativo cadastrado.</div>' : `
-      <div class="tablewrap"><table>
-        <thead><tr><th>Jogador</th><th>Posição</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody>${active.map(m => {
-          const st = statusByMember.get(m.id);
-          const cls = st === 'Confirmado' ? 'present' : st === 'Ausente' ? 'absent' : '';
-          return `<tr>
-            <td><b>${esc(m.name)}</b>${m.number ? ` <small class="muted">#${esc(m.number)}</small>` : ''}</td>
-            <td>${esc(m.position || '—')}</td>
-            <td><span class="pill ${cls}">${st || '—'}</span></td>
-            <td><div class="actions">
-              <button class="small ${st === 'Confirmado' ? '' : 'secondary'}" data-action="att-set" data-id="${cur.id}" data-member-id="${m.id}" data-status="Confirmado">✓ Presente</button>
-              <button class="small ${st === 'Ausente' ? 'danger' : 'secondary'}" data-action="att-set" data-id="${cur.id}" data-member-id="${m.id}" data-status="Ausente">✗ Ausente</button>
-              ${st ? `<button class="small ghost" data-action="att-remove" data-id="${cur.id}" data-member-id="${m.id}" title="Remover registro">✕</button>` : ''}
-            </div></td>
-          </tr>`;
-        }).join('')}</tbody></table></div>`}`;
-}
-async function setAttendanceAction(matchId, memberId, status){
-  matchId = Number(matchId); memberId = Number(memberId);
-  const ex = state.attIdx.get(`${matchId}:${memberId}`);
-  try {
-    if (ex && ex.status === status) { await del('attendance', ex.id); toast('Presença removida.'); }
-    else { await put('attendance', ex ? { ...ex, status } : { matchId, memberId, status }); toast(`Presença: ${status}.`); }
-    await render();
-  } catch (e) { toast('Erro: ' + e.message); }
-}
-async function removeAttendance(matchId, memberId){
-  const ex = state.attIdx.get(`${Number(matchId)}:${Number(memberId)}`);
-  if (!ex) return;
-  try { await del('attendance', ex.id); toast('Presença removida.'); await render(); }
-  catch (e) { toast('Erro: ' + e.message); }
-}
-async function clearAttendance(matchId){
-  const list = attendanceFor(matchId);
-  if (!list.length) return;
-  const ok = await confirmDialog('Limpar presenças?', `Remover ${list.length} registro(s) desta partida?`);
-  if (!ok) return;
-  try {
-    await tx(['attendance'], 'readwrite', t => { for (const a of list) t.objectStore('attendance').delete(a.id); });
-    toast('Presenças removidas.');
-    await render();
-  } catch (e) { toast('Erro: ' + e.message); }
-}
-
-/* ==========================================================================
-   EQUIPES — Sorteio aleatório
-   ========================================================================== */
-function teamsPage(){
-  const open = state.matches.filter(m => m.status !== 'Cancelada').sort(byDateDesc);
-  if (!open.length) return `${pageHead('Montar equipes','Gere times equilibrados')}<div class="empty">Cadastre uma partida ativa primeiro.</div>`;
-  const cur = state.currentMatch ? match(state.currentMatch) : open[0];
-  if (!cur) return '';
-  state.currentMatch = cur.id;
-  const conf = confirmed(cur.id).sort(byName);
-  const teamSize = cur.teamSize || state.settings.teamSize;
-  const inA = new Set(state.teamA), inB = new Set(state.teamB);
-  const teamA = conf.filter(m => inA.has(m.id));
-  const teamB = conf.filter(m => inB.has(m.id));
-  return `${pageHead('Montar equipes','Sorteio aleatório a cada clique', `
-      <button data-action="team-generate">🎲 Sortear times</button>
-      <button class="secondary" data-action="team-clear">Limpar</button>`)}
-    <div class="filters">
-      <select data-current-match data-reset-teams aria-label="Selecionar partida">
-        ${open.map(m => `<option value="${m.id}" ${m.id === cur.id ? 'selected' : ''}>${dateBR(m.date)} — ${esc(m.title || 'Jogo')} (${confirmed(m.id).length} confirmados)</option>`).join('')}
-      </select>
-    </div>
-    ${conf.length === 0 ? '<div class="empty">Nenhum jogador confirmado para esta partida.</div>' : `
-      <div class="teamgrid">
-        ${renderTeam('Time A', teamA, teamSize, 'B')}
-        ${renderTeam('Time B', teamB, teamSize, 'A')}
-      </div>
-      <div class="section card">
-        <div class="between">
-          <span class="muted">Equilíbrio</span>
-          <span class="muted">${teamA.length} × ${teamB.length} (limite ${teamSize} por time)</span>
+      <!-- Formulário de Login -->
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" required placeholder="seu@email.com" autocomplete="email" />
         </div>
-      </div>`}`;
-}
-function renderTeam(name, list, teamSize, other){
-  return `<div class="team">
-    <h3>${esc(name)} <span class="pill">${list.length}/${teamSize}</span></h3>
-    ${list.length
-      ? list.map(p => `<div class="playerchip">
-          <div><b>${esc(p.name)}</b><br><small>${esc(p.position||'')}${p.number ? ' • #' + esc(p.number) : ''}</small></div>
-          <button class="small secondary" data-action="team-move" data-player-id="${p.id}" title="Mover para ${other}">→ ${other}</button>
-        </div>`).join('')
-      : '<p class="muted">Vazio</p>'}
-  </div>`;
-}
-function generateTeams(){
-  const cur = match(state.currentMatch);
-  if (!cur) { toast('Selecione uma partida.'); return; }
-  const conf = confirmed(cur.id);
-  if (!conf.length) { toast('Nenhum confirmado para esta partida.'); return; }
-  const teamSize = Math.max(1, Number(cur.teamSize) || state.settings.teamSize);
-  const pool = shuffleArray(conf);
-  const gks  = pool.filter(p => p.position === 'Goleiro');
-  const rest = pool.filter(p => p.position !== 'Goleiro');
-  const A = [], B = [];
-  let gkToA = Math.random() < 0.5;
-  for (const gk of gks) {
-    if (gkToA && A.length < teamSize) A.push(gk.id);
-    else if (B.length < teamSize) B.push(gk.id);
-    else if (A.length < teamSize) A.push(gk.id);
-    gkToA = !gkToA;
-  }
-  for (const p of rest) {
-    const canA = A.length < teamSize, canB = B.length < teamSize;
-    if (!canA && !canB) break;
-    if (canA && (!canB || A.length <= B.length)) A.push(p.id);
-    else if (canB) B.push(p.id);
-  }
-  state.teamA = shuffleArray(A);
-  state.teamB = shuffleArray(B);
-  state.drawCount = (state.drawCount || 0) + 1;
-  const used = state.teamA.length + state.teamB.length;
-  const left = conf.length - used;
-  let msg = `🎲 Sorteio #${state.drawCount}! Time A: ${state.teamA.length} × Time B: ${state.teamB.length}`;
-  if (left > 0) msg += ` • ${left} de fora (limite ${teamSize}/time)`;
-  toast(msg);
-  redraw();
-  requestAnimationFrame(() => {
-    const grid = document.querySelector('.teamgrid');
-    if (!grid) return;
-    grid.classList.remove('draw-anim');
-    void grid.offsetWidth;
-    grid.classList.add('draw-anim');
-  });
-}
-function teamMove(playerId){
-  const id = Number(playerId);
-  if (state.teamA.includes(id)) { state.teamA = state.teamA.filter(x => x !== id); if (!state.teamB.includes(id)) state.teamB.push(id); }
-  else if (state.teamB.includes(id)) { state.teamB = state.teamB.filter(x => x !== id); if (!state.teamA.includes(id)) state.teamA.push(id); }
-  redraw();
-}
-
-/* ==========================================================================
-   PAGAMENTOS (aba dedicada)
-   ========================================================================== */
-function paymentsPage(){
-  if (!state.matches.length) return `${pageHead('Pagamentos','Registre as contribuições')}<div class="empty">Cadastre uma partida primeiro.</div>`;
-  const sorted = state.matches.slice().sort(byDateDesc);
-  const cur = state.currentMatch ? match(state.currentMatch) : sorted[0];
-  if (!cur) return '';
-  state.currentMatch = cur.id;
-  const conf = confirmed(cur.id).sort(byName);
-  return `${pageHead('Pagamentos','Contribuições por partida', `<button class="secondary" data-action="expense-form">＋ Nova despesa</button>`)}
-    <div class="filters">
-      <select data-current-match aria-label="Selecionar partida">
-        ${sorted.map(m => `<option value="${m.id}" ${m.id === cur.id ? 'selected' : ''}>${dateBR(m.date)} — ${esc(m.title || 'Jogo')}</option>`).join('')}
-      </select>
-      <span class="pill">Contribuição: ${money(cur.fee ?? state.settings.fee)}</span>
-    </div>
-    ${conf.length === 0 ? '<div class="empty">Nenhum jogador confirmado para esta partida.</div>' : `
-      <div class="tablewrap"><table>
-        <thead><tr><th>Jogador</th><th>Contribuição</th><th>Pago</th><th>Devido</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody>${conf.map(m => {
-          const paid = paidAmount(cur.id, m.id);
-          const due  = dueFor(cur.id, m.id);
-          const st   = statusPay(cur.id, m.id);
-          const has  = payFor(cur.id, m.id).length > 0;
-          return `<tr>
-            <td><b>${esc(m.name)}</b></td>
-            <td>${money(cur.fee ?? state.settings.fee)}</td>
-            <td>${money(paid)}</td>
-            <td>${money(due)}</td>
-            <td><span class="pill ${statusClass(st)}">${esc(st)}</span></td>
-            <td><div class="actions">
-              <button class="small" data-action="pay-form" data-id="${cur.id}" data-member-id="${m.id}">＋ Pagamento</button>
-              ${has ? `<button class="small secondary" data-action="pay-list" data-id="${cur.id}" data-member-id="${m.id}">Histórico</button>` : ''}
-            </div></td>
-          </tr>`;
-        }).join('')}</tbody></table></div>`}`;
-}
-function paymentForm(matchId, memberId, paymentId){
-  const cur = match(matchId);
-  const m = member(memberId);
-  if (!cur || !m) { toast('Registro não encontrado.'); return; }
-  const existing = paymentId ? state.payments.find(p => p.id === Number(paymentId)) : null;
-  const due = dueFor(matchId, memberId);
-  const paid = paidAmount(matchId, memberId);
-  const fee = Number(cur.fee ?? state.settings.fee);
-  openModal(existing ? 'Editar pagamento' : 'Registrar pagamento', `
-    <form id="payForm" data-match-id="${matchId}" data-member-id="${memberId}" data-edit-id="${existing ? existing.id : ''}">
-      <p class="muted">${esc(m.name)} • ${esc(cur.title || 'Jogo')} (${dateBR(cur.date)})</p>
-      <p class="muted">Contribuição: <b>${money(fee)}</b> • Pago: <b>${money(paid)}</b> • Devido: <b>${money(due)}</b></p>
-      <div class="formgrid">
-        <div class="field"><label for="p-amount">Valor (R$)</label>
-          <input id="p-amount" name="amount" type="number" step="0.01" min="0.01" required
-                 value="${existing ? Number(existing.amount).toFixed(2) : (due > 0 ? due.toFixed(2) : '')}"></div>
-        <div class="field"><label for="p-date">Data</label>
-          <input id="p-date" name="date" type="date" value="${existing ? existing.date : today()}"></div>
-        <div class="field"><label for="p-method">Forma</label>
-          <select id="p-method" name="method">${['Pix','Dinheiro','Cartão','Transferência']
-            .map(x => `<option ${existing?.method === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-        <div class="field full"><label for="p-note">Observação</label>
-          <input id="p-note" name="note" value="${esc(existing?.note || '')}"></div>
-      </div>
-      <div class="row"><button type="submit">${existing ? 'Salvar alterações' : 'Registrar'}</button><button type="button" class="secondary" data-action="close-modal">Cancelar</button></div>
-    </form>`);
-}
-/* Formulário livre para "＋ Nova receita" na aba Financeiro */
-function paymentFormFree(){
-  if (!state.matches.length) { toast('Cadastre uma partida primeiro.'); return; }
-  const activeMembers = state.members.filter(m => m.status === 'Ativo').sort(byName);
-  if (!activeMembers.length) { toast('Cadastre um jogador ativo primeiro.'); return; }
-  const sortedMatches = state.matches.slice().sort(byDateDesc);
-  const firstMatch = sortedMatches[0];
-  openModal('Nova receita', `
-    <form id="freePayForm">
-      <div class="formgrid">
-        <div class="field full"><label for="fp-match">Partida *</label>
-          <select id="fp-match" name="matchId" required>
-            ${sortedMatches.map(m => `<option value="${m.id}">${dateBR(m.date)} — ${esc(m.title || 'Jogo')}</option>`).join('')}
-          </select>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" />
         </div>
-        <div class="field full"><label for="fp-member">Jogador *</label>
-          <select id="fp-member" name="memberId" required>
-            ${activeMembers.map(m => `<option value="${m.id}">${esc(m.name)}${m.number ? ' #' + esc(m.number) : ''}</option>`).join('')}
-          </select>
+        <button type="submit" class="btn btn-primary btn-block">Acessar Sistema</button>
+      </form>
+
+      <!-- Formulário de Cadastro de Jogador -->
+      <form id="formRegister" style="display: none;">
+        <div class="form-group">
+          <label for="regName">Nome Completo / Apelido</label>
+          <input type="text" id="regName" required placeholder="Ex: João Silva" />
         </div>
-        <div class="field"><label for="fp-amount">Valor (R$)</label>
-          <input id="fp-amount" name="amount" type="number" step="0.01" min="0.01" required
-                 value="${Number(firstMatch.fee ?? state.settings.fee).toFixed(2)}">
+        <div class="form-group">
+          <label for="regEmail">E-mail</label>
+          <input type="email" id="regEmail" required placeholder="jogador@email.com" autocomplete="email" />
         </div>
-        <div class="field"><label for="fp-date">Data</label>
-          <input id="fp-date" name="date" type="date" value="${today()}">
-        </div>
-        <div class="field"><label for="fp-method">Forma</label>
-          <select id="fp-method" name="method"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option></select>
-        </div>
-        <div class="field full"><label for="fp-note">Observação</label>
-          <input id="fp-note" name="note" placeholder="Opcional">
-        </div>
-      </div>
-      <div class="row"><button type="submit">Registrar receita</button><button type="button" class="secondary" data-action="close-modal">Cancelar</button></div>
-    </form>`);
-}
-async function savePayment(e){
-  e.preventDefault();
-  const f = e.target;
-  const o = Object.fromEntries(new FormData(f).entries());
-  o.matchId = Number(f.dataset.matchId);
-  o.memberId = Number(f.dataset.memberId);
-  o.amount = Number(o.amount);
-  if (!o.amount || o.amount <= 0) { toast('Informe um valor válido.'); return; }
-  const editId = f.dataset.editId;
-  if (editId) o.id = Number(editId); else delete o.id;
-  try { await put('payments', o); closeModal(); toast(editId ? 'Pagamento atualizado.' : 'Pagamento registrado.'); await render(); }
-  catch (err) { toast('Erro: ' + (err?.message || err)); }
-}
-async function saveFreePayment(e){
-  e.preventDefault();
-  const o = Object.fromEntries(new FormData(e.target).entries());
-  o.matchId = Number(o.matchId);
-  o.memberId = Number(o.memberId);
-  o.amount = Number(o.amount);
-  if (!o.amount || o.amount <= 0) { toast('Informe um valor válido.'); return; }
-  try { await put('payments', o); closeModal(); toast('Receita registrada.'); await render(); }
-  catch (err) { toast('Erro: ' + (err?.message || err)); }
-}
-function paymentList(matchId, memberId){
-  const ps = payFor(matchId, memberId).slice().sort(byDateDesc);
-  const m = member(memberId);
-  openModal('Histórico de ' + (m?.name || ''), `
-    ${ps.length
-      ? `<div class="tablewrap"><table>
-          <thead><tr><th>Data</th><th>Valor</th><th>Forma</th><th>Obs</th><th>Ações</th></tr></thead>
-          <tbody>${ps.map(p => `<tr>
-            <td>${dateBR(p.date)}</td>
-            <td>${money(p.amount)}</td>
-            <td>${esc(p.method || '—')}</td>
-            <td>${esc(p.note || '—')}</td>
-            <td><div class="actions">
-              <button class="small secondary" data-action="pay-edit" data-id="${p.id}" data-match-id="${matchId}" data-member-id="${memberId}">✏ Editar</button>
-              <button class="small danger" data-action="pay-delete" data-id="${p.id}">🗑 Excluir</button>
-            </div></td>
-          </tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty">Nenhum pagamento registrado.</div>'}
-    <div class="row" style="justify-content:flex-end;margin-top:14px">
-      <button type="button" class="secondary" data-action="close-modal">Fechar</button>
-    </div>`);
-}
-async function deletePayment(id){
-  const p = state.payments.find(x => x.id === Number(id));
-  if (!p) { toast('Receita não encontrada.'); return; }
-  const mb = member(p.memberId);
-  const mt = match(p.matchId);
-  const parts = [];
-  if (mb) parts.push(`Jogador: ${mb.name}`);
-  if (mt) parts.push(`Partida: ${mt.title || 'Jogo'} (${dateBR(mt.date)})`);
-  parts.push(`Valor: ${money(p.amount)}`);
-  parts.push(`Data: ${dateBR(p.date)}`);
-  const ok = await confirmDialog('Excluir receita?', parts.join(' • '));
-  if (!ok) return;
-  try { await del('payments', id); toast('Receita excluída.'); await render(); }
-  catch (e) { toast('Erro: ' + e.message); }
-}
-
-/* ==========================================================================
-   FINANCEIRO — Receitas + Despesas + Reset
-   ========================================================================== */
-function financePage(){
-  const income = state.payments.reduce((s,p) => s + Number(p.amount||0), 0);
-  const expenses = state.expenses.reduce((s,e) => s + Number(e.amount||0), 0);
-  const paymentsList = state.payments.slice().sort(byDateDesc);
-  const expensesList = state.expenses.slice().sort(byDateDesc);
-  const canReset = paymentsList.length > 0 || expensesList.length > 0;
-
-  return `${pageHead('Financeiro','Receitas, despesas e saldo', `
-      <button data-action="pay-create">＋ Nova receita</button>
-      <button class="secondary" data-action="expense-form">＋ Nova despesa</button>
-      <button class="danger" data-action="finance-reset" ${canReset ? '' : 'disabled'} title="Apagar todas as receitas e despesas">🗑 Zerar financeiro</button>
-    `)}
-    <div class="grid">
-      <div class="card"><div class="metric">${money(income)}</div><div class="metriclabel">Receitas</div></div>
-      <div class="card"><div class="metric">${money(expenses)}</div><div class="metriclabel">Despesas</div></div>
-      <div class="card"><div class="metric" style="color:${income-expenses >= 0 ? 'var(--green)' : 'var(--red3)'}">${money(income - expenses)}</div><div class="metriclabel">Saldo</div></div>
-      <div class="card"><div class="metric">${paymentsList.length + expensesList.length}</div><div class="metriclabel">Lançamentos</div></div>
-    </div>
-
-    <div class="section">
-      <div class="between">
-        <h2>Receitas <span class="count">(${paymentsList.length})</span></h2>
-        <span class="pill paid">${money(income)}</span>
-      </div>
-      ${paymentsList.length ? `
-        <div class="tablewrap"><table>
-          <thead><tr><th>Data</th><th>Jogador</th><th>Partida</th><th>Valor</th><th>Forma</th><th>Ações</th></tr></thead>
-          <tbody>${paymentsList.map(p => {
-            const mb = member(p.memberId);
-            const mt = match(p.matchId);
-            return `<tr>
-              <td>${dateBR(p.date)}</td>
-              <td><b>${esc(mb?.name || '—')}</b></td>
-              <td>${mt ? esc(mt.title || 'Jogo') : '—'}</td>
-              <td>${money(p.amount)}</td>
-              <td>${esc(p.method || '—')}</td>
-              <td><div class="actions">
-                <button class="small secondary" data-action="pay-edit" data-id="${p.id}" data-match-id="${p.matchId}" data-member-id="${p.memberId}">✏ Editar</button>
-                <button class="small danger" data-action="pay-delete" data-id="${p.id}">🗑 Excluir</button>
-              </div></td>
-            </tr>`;
-          }).join('')}</tbody>
-        </table></div>
-      ` : '<div class="empty">Nenhuma receita registrada. Clique em "＋ Nova receita" para começar.</div>'}
-    </div>
-
-    <div class="section">
-      <div class="between">
-        <h2>Despesas <span class="count">(${expensesList.length})</span></h2>
-        <span class="pill overdue">${money(expenses)}</span>
-      </div>
-      ${expensesList.length ? `
-        <div class="tablewrap"><table>
-          <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Ações</th></tr></thead>
-          <tbody>${expensesList.map(e => `<tr>
-            <td>${dateBR(e.date)}</td>
-            <td><b>${esc(e.description)}</b></td>
-            <td>${esc(e.category || '—')}</td>
-            <td>${money(e.amount)}</td>
-            <td><div class="actions">
-              <button class="small secondary" data-action="expense-form" data-id="${e.id}">✏ Editar</button>
-              <button class="small danger" data-action="expense-delete" data-id="${e.id}">🗑 Excluir</button>
-            </div></td>
-          </tr>`).join('')}</tbody>
-        </table></div>
-      ` : '<div class="empty">Nenhuma despesa registrada. Clique em "＋ Nova despesa" para começar.</div>'}
-    </div>`;
-}
-
-/* ==========================================================================
-   DESPESAS (CRUD)
-   ========================================================================== */
-function expenseForm(id){
-  const e = id ? state.expenses.find(x => x.id === id) : { date: today() };
-  if (!e) { toast('Despesa não encontrada.'); return; }
-  openModal(id ? 'Editar despesa' : 'Nova despesa', `
-    <form id="expForm" data-edit-id="${id || ''}">
-      <div class="formgrid">
-        <div class="field full"><label for="e-desc">Descrição *</label><input id="e-desc" name="description" required value="${esc(e.description||'')}"></div>
-        <div class="field"><label for="e-amount">Valor (R$)</label><input id="e-amount" name="amount" type="number" step="0.01" min="0.01" required value="${e.amount||''}"></div>
-        <div class="field"><label for="e-date">Data</label><input id="e-date" name="date" type="date" value="${e.date||today()}"></div>
-        <div class="field"><label for="e-cat">Categoria</label><select id="e-cat" name="category">${['Aluguel','Material','Arbitragem','Transporte','Outros'].map(x => `<option ${e.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div class="field full"><label for="e-notes">Observação</label><input id="e-notes" name="notes" value="${esc(e.notes||'')}"></div>
-      </div>
-      <div class="row"><button type="submit">${id ? 'Salvar alterações' : 'Salvar despesa'}</button><button type="button" class="secondary" data-action="close-modal">Cancelar</button></div>
-    </form>`);
-}
-async function saveExpense(e){
-  e.preventDefault();
-  const o = Object.fromEntries(new FormData(e.target).entries());
-  o.amount = Number(o.amount);
-  if (!o.description || !o.amount || o.amount <= 0) { toast('Preencha descrição e valor.'); return; }
-  const editId = e.target.dataset.editId;
-  if (editId) o.id = Number(editId); else delete o.id;
-  try { await put('expenses', o); closeModal(); toast(editId ? 'Despesa atualizada.' : 'Despesa registrada.'); await render(); }
-  catch (err) { toast('Erro: ' + (err?.message || err)); }
-}
-async function deleteExpense(id){
-  const e = state.expenses.find(x => x.id === Number(id));
-  if (!e) { toast('Despesa não encontrada.'); return; }
-  const ok = await confirmDialog(
-    'Excluir despesa?',
-    `"${e.description}" — ${money(e.amount)} (${dateBR(e.date)}) será removida permanentemente.`
-  );
-  if (!ok) return;
-  try { await del('expenses', id); toast('Despesa excluída.'); await render(); }
-  catch (e) { toast('Erro: ' + e.message); }
-}
-
-/* ==========================================================================
-   ZERAR — Financeiro / Presenças / Tudo
-   ========================================================================== */
-async function resetFinance(){
-  const totalPayments = state.payments.length;
-  const totalExpenses = state.expenses.length;
-  const totalIncome = state.payments.reduce((s,p) => s + Number(p.amount||0), 0);
-  const totalExpense = state.expenses.reduce((s,e) => s + Number(e.amount||0), 0);
-  if (totalPayments === 0 && totalExpenses === 0) {
-    toast('Não há lançamentos financeiros para zerar.');
-    return;
-  }
-  openModal('⚠ Zerar financeiro', `
-    <div class="notice danger" style="margin-bottom:14px">
-      <b>Atenção:</b> esta ação remove PERMANENTEMENTE:
-    </div>
-    <ul style="margin:0 0 14px 20px;padding:0;line-height:1.9;color:#f0dadf">
-      <li><b>${totalPayments}</b> receita(s) — total <b>${money(totalIncome)}</b></li>
-      <li><b>${totalExpenses}</b> despesa(s) — total <b>${money(totalExpense)}</b></li>
-    </ul>
-    <p class="muted">Jogadores, partidas e presenças <b>NÃO</b> serão afetados.</p>
-    <p class="muted" style="margin-top:6px">Para apagar mais coisas, use <b>Configurações → Zona de perigo</b>.</p>
-    <p style="margin-top:16px">Para confirmar, digite <b>ZERAR</b> abaixo:</p>
-    <input id="resetConfirm" placeholder="Digite ZERAR" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
-    <div class="row" style="justify-content:flex-end;margin-top:16px">
-      <button type="button" class="secondary" data-action="close-modal">Cancelar</button>
-      <button type="button" class="danger" id="resetGo" disabled>Zerar financeiro</button>
-    </div>
-  `);
-  const input = $('#resetConfirm');
-  const btn = $('#resetGo');
-  input.addEventListener('input', () => {
-    btn.disabled = input.value.trim().toUpperCase() !== 'ZERAR';
-  });
-  input.focus();
-  btn.onclick = async () => {
-    try {
-      await tx(['payments', 'expenses'], 'readwrite', t => {
-        t.objectStore('payments').clear();
-        t.objectStore('expenses').clear();
-      });
-      closeModal();
-      toast(`Financeiro zerado: ${totalPayments} receita(s) e ${totalExpenses} despesa(s) removidas.`);
-      await render();
-    } catch (e) {
-      console.error(e);
-      toast('Erro ao zerar: ' + (e?.message || e));
-    }
-  };
-}
-async function resetAttendance(){
-  if (!state.attendance.length) { toast('Não há presenças para zerar.'); return; }
-  const total = state.attendance.length;
-  openModal('⚠ Zerar presenças', `
-    <div class="notice danger" style="margin-bottom:14px">
-      <b>Atenção:</b> remover <b>${total}</b> presença(s) registradas?
-    </div>
-    <p class="muted">Jogadores, partidas, receitas e despesas <b>NÃO</b> serão afetados.</p>
-    <p style="margin-top:16px">Para confirmar, digite <b>ZERAR</b> abaixo:</p>
-    <input id="resetConfirm" placeholder="Digite ZERAR" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
-    <div class="row" style="justify-content:flex-end;margin-top:16px">
-      <button type="button" class="secondary" data-action="close-modal">Cancelar</button>
-      <button type="button" class="danger" id="resetGo" disabled>Zerar presenças</button>
-    </div>
-  `);
-  const input = $('#resetConfirm');
-  const btn = $('#resetGo');
-  input.addEventListener('input', () => {
-    btn.disabled = input.value.trim().toUpperCase() !== 'ZERAR';
-  });
-  input.focus();
-  btn.onclick = async () => {
-    try {
-      await tx(['attendance'], 'readwrite', t => { t.objectStore('attendance').clear(); });
-      closeModal();
-      toast(`${total} presença(s) removidas.`);
-      await render();
-    } catch (e) {
-      console.error(e);
-      toast('Erro: ' + (e?.message || e));
-    }
-  };
-}
-async function resetAll(){
-  const counts = {
-    members: state.members.length,
-    matches: state.matches.length,
-    attendance: state.attendance.length,
-    payments: state.payments.length,
-    expenses: state.expenses.length
-  };
-  const total = Object.values(counts).reduce((a,b) => a + b, 0);
-  if (total === 0) { toast('Não há dados para apagar.'); return; }
-  openModal('⚠ Apagar TODOS os dados', `
-    <div class="notice danger" style="margin-bottom:14px">
-      <b>CUIDADO:</b> esta ação apaga PERMANENTEMENTE todos os dados operacionais:
-    </div>
-    <ul style="margin:0 0 14px 20px;padding:0;line-height:1.9;color:#f0dadf">
-      <li>${counts.members} jogador(es)</li>
-      <li>${counts.matches} partida(s)</li>
-      <li>${counts.attendance} presença(s)</li>
-      <li>${counts.payments} receita(s)</li>
-      <li>${counts.expenses} despesa(s)</li>
-    </ul>
-    <p class="muted">Nome e logo do clube <b>serão mantidos</b>. Faça um backup antes.</p>
-    <p style="margin-top:16px">Para confirmar, digite <b>APAGAR TUDO</b> abaixo:</p>
-    <input id="resetAllConfirm" placeholder="Digite APAGAR TUDO" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
-    <div class="row" style="justify-content:flex-end;margin-top:16px">
-      <button type="button" class="secondary" data-action="close-modal">Cancelar</button>
-      <button type="button" class="danger" id="resetAllGo" disabled>Apagar tudo</button>
-    </div>
-  `);
-  const input = $('#resetAllConfirm');
-  const btn = $('#resetAllGo');
-  input.addEventListener('input', () => {
-    btn.disabled = input.value.trim().toUpperCase() !== 'APAGAR TUDO';
-  });
-  input.focus();
-  btn.onclick = async () => {
-    try {
-      await tx(['members','matches','attendance','payments','expenses'], 'readwrite', t => {
-        for (const s of ['members','matches','attendance','payments','expenses']) {
-          t.objectStore(s).clear();
-        }
-      });
-      closeModal();
-      toast('Todos os dados operacionais foram apagados.');
-      await render();
-    } catch (e) {
-      console.error(e);
-      toast('Erro: ' + (e?.message || e));
-    }
-  };
-}
-
-/* ==========================================================================
-   HISTÓRICO
-   ========================================================================== */
-function historyPage(){
-  const realized = state.matches.filter(m => m.status === 'Realizada').sort(byDateDesc);
-  if (!realized.length) return `${pageHead('Histórico','Partidas realizadas')}<div class="empty">Nenhuma partida realizada ainda.</div>`;
-  return `${pageHead('Histórico','Resumo das partidas realizadas','')}
-    <div class="tablewrap"><table>
-      <thead><tr><th>Data</th><th>Partida</th><th>Presentes</th><th>Receita</th><th>Despesas</th><th>Saldo</th></tr></thead>
-      <tbody>${realized.map(m => {
-        const inc = state.payments.filter(p => p.matchId === m.id).reduce((s,p) => s + Number(p.amount||0), 0);
-        const exp = state.expenses.filter(x => x.matchId === m.id).reduce((s,x) => s + Number(x.amount||0), 0);
-        return `<tr>
-          <td>${dateBR(m.date)}</td>
-          <td><b>${esc(m.title || 'Jogo')}</b></td>
-          <td>${confirmed(m.id).length}</td>
-          <td>${money(inc)}</td>
-          <td>${money(exp)}</td>
-          <td>${money(inc - exp)}</td>
-        </tr>`;
-      }).join('')}</tbody></table></div>`;
-}
-
-/* ==========================================================================
-   RELATÓRIOS
-   ========================================================================== */
-function reportsPage(){
-  const active = state.members.filter(m => m.status === 'Ativo').sort(byName);
-  const rows = active.map(m => {
-    const paid = state.payments.filter(p => p.memberId === m.id).reduce((s,p) => s + Number(p.amount||0), 0);
-    const conf = state.attendance.filter(a => a.memberId === m.id && a.status === 'Confirmado').length;
-    let due = 0;
-    for (const mt of state.matches) if (confirmed(mt.id).some(x => x.id === m.id)) due += dueFor(mt.id, m.id);
-    return { m, paid, due, conf };
-  });
-  const totalPaid = rows.reduce((s,r) => s + r.paid, 0);
-  const totalDue  = rows.reduce((s,r) => s + r.due, 0);
-  const totalConf = rows.reduce((s,r) => s + r.conf, 0);
-  return `${pageHead('Relatórios','Visão consolidada por jogador', `<button class="secondary" data-action="print">🖨 Imprimir</button>`)}
-    <div class="grid">
-      <div class="card"><div class="metric">${money(totalPaid)}</div><div class="metriclabel">Total pago</div></div>
-      <div class="card"><div class="metric">${money(totalDue)}</div><div class="metriclabel">Total em aberto</div></div>
-      <div class="card"><div class="metric">${totalConf}</div><div class="metriclabel">Presenças confirmadas</div></div>
-      <div class="card"><div class="metric">${active.length}</div><div class="metriclabel">Jogadores ativos</div></div>
-    </div>
-    <div class="section">
-      <h2>Por jogador</h2>
-      <div class="tablewrap"><table>
-        <thead><tr><th>Jogador</th><th>Presenças</th><th>Pago</th><th>Em aberto</th></tr></thead>
-        <tbody>${rows.map(r => `<tr>
-          <td><b>${esc(r.m.name)}</b></td>
-          <td>${r.conf}</td>
-          <td>${money(r.paid)}</td>
-          <td>${money(r.due)}</td>
-        </tr>`).join('')}</tbody></table></div>
-    </div>`;
-}
-
-/* ==========================================================================
-   CONFIGURAÇÕES — identidade, backup, zona de perigo
-   ========================================================================== */
-function settingsPage(){
-  const s = state.settings;
-  const last = state.lastBackup ? new Date(state.lastBackup).toLocaleString('pt-BR') : 'nunca';
-  const previewLogo = pendingLogo === null ? DEFAULT_LOGO : (pendingLogo || s.logo || DEFAULT_LOGO);
-  const hasCustom = pendingLogo === null ? false : Boolean(pendingLogo || s.logo);
-  const pending = pendingLogo !== undefined;
-  return `${pageHead('Configurações','Preferências do clube', `<button class="secondary" data-action="backup">Backup / Restaurar</button>`)}
-    <div class="card" style="max-width:640px;margin-bottom:18px">
-      <h2 style="margin-top:0">Identidade do clube</h2>
-      <form id="setForm">
-        <div class="logo-preview-wrap">
-          <img id="logoPreview" src="${previewLogo}" alt="Logo do clube" class="logo-preview">
-          <div style="flex:1;min-width:220px">
-            <label>Logo do clube</label>
-            <div class="row">
-              <label class="filebtn">📷 Escolher foto
-                <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*">
-              </label>
-              ${hasCustom ? '<button type="button" class="secondary small" data-action="logo-reset">Restaurar padrão</button>' : ''}
-            </div>
-            <p class="mini" style="margin-top:8px">PNG, JPG, WebP ou SVG • máx ${MAX_LOGO_MB}MB • redimensionada para ${LOGO_MAX_DIM}×${LOGO_MAX_DIM}.</p>
-            ${pending ? '<div class="notice" style="margin-top:8px">⚠ Identidade alterada. Clique em "Salvar configurações" para aplicar.</div>' : ''}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regPosition">Posição</label>
+            <select id="regPosition">
+              <option value="Linha">Linha</option>
+              <option value="Goleiro">Goleiro</option>
+              <option value="Zagueiro">Zagueiro</option>
+              <option value="Meio">Meio</option>
+              <option value="Atacante">Atacante</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regSkill">Nível Técnico (1-5)</label>
+            <select id="regSkill">
+              <option value="1">★☆☆☆☆ (1)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="3" selected>★★★☆☆ (3)</option>
+              <option value="4">★★★★☆ (4)</option>
+              <option value="5">★★★★★ (5)</option>
+            </select>
           </div>
         </div>
-        <div class="formgrid">
-          <div class="field full"><label for="s-name">Nome do clube</label>
-            <input id="s-name" name="clubName" value="${esc(s.clubName || DEFAULT_SETTINGS.clubName)}" placeholder="TELECOM F.C" maxlength="40"></div>
-          <div class="field"><label for="s-fee">Contribuição padrão (R$)</label>
-            <input id="s-fee" name="fee" type="number" step="0.01" min="0" value="${Number(s.fee||0).toFixed(2)}"></div>
-          <div class="field"><label for="s-cap">Capacidade padrão</label>
-            <input id="s-cap" name="capacity" type="number" min="1" value="${s.capacity||20}"></div>
-          <div class="field"><label for="s-team">Tamanho do time</label>
-            <input id="s-team" name="teamSize" type="number" min="1" value="${s.teamSize||10}"></div>
+        <div class="form-group">
+          <label for="regPhone">Telefone / WhatsApp (opcional)</label>
+          <input type="tel" id="regPhone" placeholder="(48) 99999-9999" />
         </div>
-        <div class="row"><button type="submit">Salvar configurações</button></div>
+        <div class="form-group">
+          <label for="regPassword">Senha (mínimo 6 caracteres)</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Crie uma senha" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Cadastrar e Entrar na Lista</button>
       </form>
     </div>
-
-    <div class="card" style="max-width:640px;margin-bottom:18px">
-      <h2 style="margin-top:0">Backup</h2>
-      <p class="muted">Última exportação: ${last}</p>
-      <div class="notice" style="margin-bottom:12px">
-        Guarde o arquivo em nuvem. O navegador pode limpar os dados locais se o dispositivo ficar sem espaço.
-        O backup inclui nome e logo do clube.
-      </div>
-      <div class="row">
-        <button data-action="backup-export">⬇ Exportar JSON</button>
-        <label class="filebtn">⬆ Importar JSON<input type="file" accept="application/json,.json" onchange="importBackup(this)"></label>
-      </div>
-    </div>
-
-    <div class="card danger-zone" style="max-width:640px">
-      <h2 style="margin-top:0">⚠ Zona de perigo</h2>
-      <p class="muted">Ações irreversíveis. Faça um backup antes de continuar.</p>
-      <div class="row">
-        <button class="danger" data-action="finance-reset">🗑 Zerar financeiro</button>
-        <button class="danger" data-action="reset-attendance">🗑 Zerar presenças</button>
-        <button class="danger" data-action="reset-all">🗑 Apagar TODOS os dados</button>
-      </div>
-    </div>`;
-}
-async function saveSettings(e){
-  e.preventDefault();
-  const o = Object.fromEntries(new FormData(e.target).entries());
-  o.fee = Number(o.fee) || 0;
-  o.capacity = Number(o.capacity) || DEFAULT_SETTINGS.capacity;
-  o.teamSize = Number(o.teamSize) || DEFAULT_SETTINGS.teamSize;
-  o.clubName = (o.clubName || '').trim() || DEFAULT_SETTINGS.clubName;
-  if (pendingLogo === null) { /* remove */ }
-  else if (typeof pendingLogo === 'string') o.logo = pendingLogo;
-  else if (state.settings.logo) o.logo = state.settings.logo;
-  o.id = 1;
-  try { await put('settings', o); pendingLogo = undefined; toast('Configurações salvas.'); await render(); }
-  catch (err) { console.error(err); toast('Erro ao salvar: ' + (err?.message || err)); }
-}
-
-/* ==========================================================================
-   Backup
-   ========================================================================== */
-function openBackup(){
-  openModal('Backup', `
-    <p class="muted">Exporte um arquivo JSON com todos os dados (incluindo nome e logo do clube). Importe para restaurar em qualquer navegador ou dispositivo.</p>
-    <div class="notice">Última exportação: ${state.lastBackup ? new Date(state.lastBackup).toLocaleString('pt-BR') : 'nunca'}</div>
-    <div class="row" style="margin-top:16px">
-      <button data-action="backup-export">⬇ Exportar</button>
-      <label class="filebtn">⬆ Importar<input type="file" accept="application/json,.json" onchange="importBackup(this)"></label>
-    </div>
-    <p class="muted" style="margin-top:14px;font-size:12px">A importação <b>substitui</b> todos os dados atuais.</p>`);
-}
-async function exportBackup(){
-  try {
-    await refresh();
-    const payload = {
-      app:'telecom-fc', version:1, exportedAt:new Date().toISOString(),
-      members: state.members, matches: state.matches, attendance: state.attendance,
-      payments: state.payments, expenses: state.expenses, settings: state.settings
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `telecom-fc-${today()}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    const now = new Date().toISOString();
-    localStorage.setItem('telecom-fc-last-backup', now);
-    state.lastBackup = now;
-    toast('Backup exportado.');
-    redraw();
-  } catch (e) { console.error(e); toast('Erro ao exportar: ' + (e?.message || e)); }
-}
-async function importBackup(input){
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
-  let data;
-  try { data = JSON.parse(await file.text()); }
-  catch { toast('Arquivo inválido.'); return; }
-  if (data.app !== 'telecom-fc') { toast('Arquivo não é um backup do TELECOM F.C.'); return; }
-  const ok = await confirmDialog(
-    'Restaurar backup?',
-    `Substituir todos os dados pelos do arquivo de ${data.exportedAt ? new Date(data.exportedAt).toLocaleString('pt-BR') : 'data desconhecida'}?`
-  );
-  if (!ok) return;
-  try {
-    await tx(STORES, 'readwrite', t => {
-      for (const s of STORES) t.objectStore(s).clear();
-      (data.members    || []).forEach(m => t.objectStore('members').put(m));
-      (data.matches    || []).forEach(m => t.objectStore('matches').put(m));
-      (data.attendance || []).forEach(a => t.objectStore('attendance').put(a));
-      (data.payments   || []).forEach(p => t.objectStore('payments').put(p));
-      (data.expenses   || []).forEach(e => t.objectStore('expenses').put(e));
-      if (data.settings) t.objectStore('settings').put({ ...data.settings, id: 1 });
-    });
-    pendingLogo = undefined;
-    closeModal();
-    toast('Backup restaurado com sucesso.');
-    await render();
-  } catch (e) { console.error(e); toast('Erro ao importar: ' + (e?.message || e)); }
-}
-
-/* ==========================================================================
-   Manifest PWA
-   ========================================================================== */
-let manifestBlobUrl = null;
-function setupManifest(){
-  const name = state.settings.clubName || DEFAULT_SETTINGS.clubName;
-  const logo = state.settings.logo || DEFAULT_LOGO;
-  const mime = detectImageType(logo);
-  const manifest = {
-    name: `${name} — Gestão do Futebol`,
-    short_name: name,
-    description: 'Gestão do futebol do clube',
-    start_url: '.', scope: '.', display: 'standalone',
-    background_color: '#070404', theme_color: '#e50920',
-    icons: [
-      { src: logo, sizes: 'any', type: mime, purpose: 'any' },
-      { src: logo, sizes: 'any', type: mime, purpose: 'maskable' }
-    ]
-  };
-  try {
-    if (manifestBlobUrl) { try { URL.revokeObjectURL(manifestBlobUrl); } catch(_){} }
-    manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type:'application/manifest+json' }));
-    const link = $('#manifestLink');
-    if (link) link.href = manifestBlobUrl;
-  } catch (e) { console.warn('Manifest não configurado:', e); }
-}
-
-/* ==========================================================================
-   Inicialização
-   ========================================================================== */
-(async function init(){
-  try {
-    await openDB();
-    if (navigator.storage?.persist) { try { await navigator.storage.persist(); } catch (_) {} }
-    const lb = localStorage.getItem('telecom-fc-last-backup');
-    if (lb) state.lastBackup = lb;
-    await render();
-    if (lb) {
-      const days = (Date.now() - new Date(lb).getTime()) / 86400000;
-      if (days > 14) setTimeout(() => toast(`Último backup há ${Math.floor(days)} dias. Considere exportar.`), 1200);
-    } else {
-      setTimeout(() => toast('Dica: personalize nome e logo em Configurações.'), 1200);
-    }
-  } catch (e) {
-    console.error(e);
-    $('#app').innerHTML = `<div class="notice">Não foi possível abrir o banco de dados local. ${esc(e.message || e)}</div>`;
-  }
-})();
-</script>
-</body>
-<!-- TELA DE LOGIN / CADASTRO -->
-<div id="authScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;z-index:30">
-  <div class="card" style="width:min(420px,100%);border-top:3px solid var(--red);padding:24px">
-    <div style="text-align:center;margin-bottom:20px">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='s'%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23s)'%3E%3Crect x='10' y='4' width='44' height='56' fill='%230a0a0a'/%3E%3Crect x='10' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='19' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='28' y='4' width='9' height='56' fill='%23e50920'/%3E%3Crect x='37' y='4' width='9' height='56' fill='%230a0a0a'/%3E%3Crect x='46' y='4' width='9' height='56' fill='%23e50920'/%3E%3C/g%3E%3Cpath d='M32 4 L54 12 V32 C54 46 44 56 32 60 C20 56 10 46 10 32 V12 Z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='13' font-weight='900' fill='%23fff' stroke='%23000' stroke-width='2' paint-order='stroke' font-family='system-ui,sans-serif' letter-spacing='-0.5'%3ETFC%3C/text%3E%3C/svg%3E" width="64" height="64" alt="Escudo">
-      <h2 style="margin:10px 0 4px">TELECOM F.C<span style="color:var(--red)">.</span></h2>
-      <p class="muted" style="margin:0;font-size:13px">Acesse sua conta ou cadastre-se no elenco</p>
-    </div>
-
-    <div class="row" style="margin-bottom:16px">
-      <button type="button" id="tabLogin" style="flex:1" onclick="toggleAuthMode('login')">Entrar</button>
-      <button type="button" id="tabRegister" class="secondary" style="flex:1" onclick="toggleAuthMode('register')">Cadastrar-se</button>
-    </div>
-
-    <form id="authForm">
-      <div id="registerFields" class="hide">
-        <div class="field"><label>Nome completo / Apelido *</label><input id="authName" placeholder="Ex: João Silva"></div>
-        <div class="formgrid">
-          <div class="field"><label>Posição</label>
-            <select id="authPos"><option>Meio-campo</option><option>Goleiro</option><option>Defesa</option><option>Atacante</option></select>
-          </div>
-          <div class="field"><label>WhatsApp</label><input id="authPhone" placeholder="(11) 99999-9999"></div>
-        </div>
-      </div>
-      <div class="field"><label>E-mail *</label><input id="authEmail" type="email" required placeholder="seu@email.com"></div>
-      <div class="field"><label>Senha * (mín. 6 caracteres)</label><input id="authPass" type="password" required minlength="6" placeholder="••••••"></div>
-      <button type="submit" id="authSubmitBtn" style="width:100%;margin-top:6px">Entrar no sistema</button>
-    </form>
   </div>
-</div>
 
+  <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+  <div id="mainAppWrapper">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <h1>⚽ TELECOM F.C.</h1>
+      </div>
+      <div class="topbar-user">
+        <span id="currentUserDisplay">Jogador</span>
+        <span id="currentUserRole" class="badge badge-player">Jogador</span>
+        <button type="button" id="btnLogout" class="btn btn-sm btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.35);">Sair</button>
+      </div>
+    </header>
+
+    <!-- Barra de Navegação das 10 Abas -->
+    <nav class="nav-bar" aria-label="Navegação Principal">
+      <button type="button" class="nav-btn active" data-tab="painel">Painel</button>
+      <button type="button" class="nav-btn" data-tab="jogadores">Jogadores</button>
+      <button type="button" class="nav-btn" data-tab="partidas">Partidas</button>
+      <button type="button" class="nav-btn" data-tab="presencas">Presenças</button>
+      <button type="button" class="nav-btn" data-tab="equipes">Montar equipes</button>
+      <button type="button" class="nav-btn" data-tab="pagamentos">Pagamentos</button>
+      <button type="button" class="nav-btn" data-tab="financeiro">Financeiro</button>
+      <button type="button" class="nav-btn" data-tab="historico">Histórico</button>
+      <button type="button" class="nav-btn" data-tab="relatorios">Relatórios</button>
+      <button type="button" class="nav-btn" data-tab="configuracoes">Configurações</button>
+    </nav>
+
+    <main class="container">
+      <!-- 1. PAINEL -->
+      <section id="painel" class="tab-pane active">
+        <div class="section-header">
+          <h2>Painel Geral</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card stat-card">
+            <div class="stat-label">Jogadores Ativos</div>
+            <div id="dashTotalJogadores" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Partidas Encerradas</div>
+            <div id="dashTotalPartidas" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Saldo em Caixa</div>
+            <div id="dashSaldoCaixa" class="stat-value">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Próxima Partida</h3>
+          <div id="dashProximaPartida" style="margin-top: 12px;">
+            <p class="muted">Carregando...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. JOGADORES -->
+      <section id="jogadores" class="tab-pane">
+        <div class="section-header">
+          <h2>Elenco & Jogadores</h2>
+          <input type="search" id="buscaJogador" placeholder="Buscar por nome ou posição..." style="max-width: 280px;" />
+        </div>
+
+        <div class="card admin-only">
+          <h3>Adicionar Jogador Manualmente (Convidado / Sem Conta)</h3>
+          <form id="formNovoJogador" class="form-row" style="margin-top: 12px; align-items: end;">
+            <div class="form-group">
+              <label for="adminPlayerName">Nome</label>
+              <input type="text" id="adminPlayerName" required placeholder="Nome do jogador" />
+            </div>
+            <div class="form-group">
+              <label for="adminPlayerPosition">Posição</label>
+              <select id="adminPlayerPosition">
+                <option value="Linha">Linha</option>
+                <option value="Goleiro">Goleiro</option>
+                <option value="Zagueiro">Zagueiro</option>
+                <option value="Meio">Meio</option>
+                <option value="Atacante">Atacante</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminPlayerSkill">Nível (1-5)</label>
+              <select id="adminPlayerSkill">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminPlayerType">Vínculo</label>
+              <select id="adminPlayerType">
+                <option value="Mensalista">Mensalista</option>
+                <option value="Diarista">Diarista</option>
+                <option value="Convidado">Convidado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary btn-block">Adicionar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Jogador</th>
+                  <th>Posição</th>
+                  <th>Nível</th>
+                  <th>Vínculo</th>
+                  <th>Gols / Assist.</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="listaJogadoresBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PARTIDAS -->
+      <section id="partidas" class="tab-pane">
+        <div class="section-header">
+          <h2>Partidas</h2>
+        </div>
+
+        <div class="card admin-only">
+          <h3>Agendar Nova Partida</h3>
+          <form id="formNovaPartida" style="margin-top: 12px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="matchTitle">Título da Partida</label>
+                <input type="text" id="matchTitle" placeholder="Ex: Quarta-feira TELECOM F.C." />
+              </div>
+              <div class="form-group">
+                <label for="matchDate">Data</label>
+                <input type="date" id="matchDate" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="matchTime">Horário</label>
+                <input type="time" id="matchTime" value="20:00" />
+              </div>
+              <div class="form-group">
+                <label for="matchLocation">Local</label>
+                <input type="text" id="matchLocation" placeholder="Arena Telecom" />
+              </div>
+              <div class="form-group">
+                <label for="matchMaxPlayers">Limite de Vagas</label>
+                <input type="number" id="matchMaxPlayers" value="20" min="4" max="50" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">Criar Partida</button>
+          </form>
+        </div>
+
+        <div id="listaPartidasContainer"></div>
+      </section>
+
+      <!-- 4. PRESENÇAS -->
+      <section id="presencas" class="tab-pane">
+        <div class="section-header">
+          <h2>Lista de Presenças</h2>
+        </div>
+        <div id="listaPresencasContainer"></div>
+      </section>
+
+      <!-- 5. MONTAR EQUIPES -->
+      <section id="equipes" class="tab-pane">
+        <div class="section-header">
+          <h2>Montar Equipes</h2>
+        </div>
+
+        <div class="card">
+          <div class="form-row" style="align-items: end;">
+            <div class="form-group">
+              <label for="selectPartidaSorteio">Partida</label>
+              <select id="selectPartidaSorteio">
+                <option value="">Selecione uma partida...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="numTimesSorteio">Quantidade de Times</label>
+              <select id="numTimesSorteio">
+                <option value="2" selected>2 Times (Time A x Time B)</option>
+                <option value="3">3 Times</option>
+                <option value="4">4 Times</option>
+              </select>
+            </div>
+            <div class="form-group admin-only">
+              <button type="button" id="btnSortearEquipes" class="btn btn-primary btn-block">Sortear Equipes Equilibradas</button>
+            </div>
+          </div>
+          <p class="muted" style="margin-top: 6px;">O sorteio distribui goleiros e equilibra o nível técnico dos jogadores confirmados.</p>
+        </div>
+
+        <div id="resultadoEquipesContainer" class="grid-2"></div>
+      </section>
+
+      <!-- 6. PAGAMENTOS -->
+      <section id="pagamentos" class="tab-pane">
+        <div class="section-header">
+          <h2>Pagamentos (Mensalidades & Diárias)</h2>
+        </div>
+
+        <div class="card admin-only">
+          <h3>Registrar Pagamento</h3>
+          <form id="formNovoPagamento" class="form-row" style="margin-top: 12px; align-items: end;">
+            <div class="form-group">
+              <label for="pagJogadorId">Jogador</label>
+              <select id="pagJogadorId" required>
+                <option value="">Selecione o jogador...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pagReferencia">Referência</label>
+              <input type="text" id="pagReferencia" placeholder="Ex: Mensalidade Dezembro / Diária" />
+            </div>
+            <div class="form-group">
+              <label for="pagValor">Valor (R$)</label>
+              <input type="number" id="pagValor" step="0.01" min="0" required placeholder="50.00" />
+            </div>
+            <div class="form-group">
+              <label for="pagStatus">Status</label>
+              <select id="pagStatus">
+                <option value="Pago">Pago</option>
+                <option value="Pendente">Pendente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pagData">Data</label>
+              <input type="date" id="pagData" />
+            </div>
+            <div class="form-group">
+              <button type="submit" class="btn btn-success btn-block">Salvar Pagamento</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Jogador</th>
+                  <th>Referência</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="listaPagamentosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FINANCEIRO -->
+      <section id="financeiro" class="tab-pane">
+        <div class="section-header">
+          <h2>Financeiro (Fluxo de Caixa)</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card stat-card">
+            <div class="stat-label">Total de Entradas</div>
+            <div id="finTotalEntradas" class="stat-value" style="color: var(--accent);">R$ 0,00</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Total de Saídas</div>
+            <div id="finTotalSaidas" class="stat-value" style="color: var(--danger);">R$ 0,00</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Saldo Atual</div>
+            <div id="finSaldoAtual" class="stat-value">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="card admin-only">
+          <h3>Novo Lançamento no Caixa</h3>
+          <form id="formNovoFinanceiro" class="form-row" style="margin-top: 12px; align-items: end;">
+            <div class="form-group">
+              <label for="finDescricao">Descrição</label>
+              <input type="text" id="finDescricao" required placeholder="Ex: Aluguel do campo / Coletes / Bolas" />
+            </div>
+            <div class="form-group">
+              <label for="finTipo">Tipo</label>
+              <select id="finTipo">
+                <option value="Entrada">Entrada</option>
+                <option value="Saída">Saída</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="finValor">Valor (R$)</label>
+              <input type="number" id="finValor" step="0.01" min="0.01" required placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label for="finData">Data</label>
+              <input type="date" id="finData" />
+            </div>
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary btn-block">Lançar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="listaFinanceiroBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. HISTÓRICO -->
+      <section id="historico" class="tab-pane">
+        <div class="section-header">
+          <h2>Histórico de Partidas</h2>
+        </div>
+        <div id="listaHistoricoContainer"></div>
+      </section>
+
+      <!-- 9. RELATÓRIOS -->
+      <section id="relatorios" class="tab-pane">
+        <div class="section-header">
+          <h2>Relatórios e Rankings</h2>
+        </div>
+        <div id="relatoriosContainer"></div>
+      </section>
+
+      <!-- 10. CONFIGURAÇÕES -->
+      <section id="configuracoes" class="tab-pane">
+        <div class="section-header">
+          <h2>Configurações do Clube</h2>
+        </div>
+
+        <div class="card">
+          <form id="formConfiguracoes">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cfgNomeTime">Nome do Time</label>
+                <input type="text" id="cfgNomeTime" />
+              </div>
+              <div class="form-group">
+                <label for="cfgMensalidade">Valor Padrão Mensalidade (R$)</label>
+                <input type="number" id="cfgMensalidade" step="0.01" />
+              </div>
+              <div class="form-group">
+                <label for="cfgDiaria">Valor Padrão Diária (R$)</label>
+                <input type="number" id="cfgDiaria" step="0.01" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cfgJogadoresPorTime">Jogadores por Time</label>
+                <input type="number" id="cfgJogadoresPorTime" min="3" max="11" />
+              </div>
+              <div class="form-group">
+                <label for="cfgHorarioPadrao">Horário Padrão</label>
+                <input type="time" id="cfgHorarioPadrao" />
+              </div>
+              <div class="form-group">
+                <label for="cfgLocalPadrao">Local Padrão</label>
+                <input type="text" id="cfgLocalPadrao" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary admin-only">Salvar Configurações</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toastNotification" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== SCRIPT FIREBASE (AUTH + FIRESTORE) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnTD07zdgBam0I8405V7ON4-5jTB64stw",
+      authDomain: "gestao-times-ads.firebaseapp.com",
+      projectId: "gestao-times-ads",
+      storageBucket: "gestao-times-ads.firebasestorage.app",
+      messagingSenderId: "379097367937",
+      appId: "1:379097367937:web:dc29ad2ae57dad495d5480",
+      measurementId: "G-L8SP4R2EZ3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const ADMIN_EMAIL = "pa.ads.sc@gmail.com";
+
+    const state = {
+      currentUser: null,
+      isAdmin: false,
+      jogadores: [],
+      partidas: [],
+      pagamentos: [],
+      financeiro: [],
+      historico: [],
+      config: {
+        nomeTime: "TELECOM F.C.",
+        valorMensalidade: 50,
+        valorDiaria: 15,
+        jogadoresPorTime: 5,
+        horarioPadrao: "20:00",
+        localPadrao: "Arena Telecom"
+      },
+      unsubscribers: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const formatMoeda = (valor) =>
+      Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const formatData = (dataStr) => {
+      if (!dataStr) return "-";
+      const partes = dataStr.split("-");
+      return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : dataStr;
+    };
+
+    function mostrarToast(mensagem, tipo = "info") {
+      const toast = $("toastNotification");
+      if (!toast) return;
+      toast.textContent = mensagem;
+      toast.className = `toast show ${tipo}`;
+      clearTimeout(mostrarToast._timer);
+      mostrarToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3400);
+    }
+
+    // ==================== AUTENTICAÇÃO ====================
+    function configurarEventosAuth() {
+      const btnTabLogin = $("btnTabLogin");
+      const btnTabRegister = $("btnTabRegister");
+      const formLogin = $("formLogin");
+      const formRegister = $("formRegister");
+
+      btnTabLogin.addEventListener("click", () => {
+        btnTabLogin.classList.add("active");
+        btnTabRegister.classList.remove("active");
+        formLogin.style.display = "block";
+        formRegister.style.display = "none";
+      });
+
+      btnTabRegister.addEventListener("click", () => {
+        btnTabRegister.classList.add("active");
+        btnTabLogin.classList.remove("active");
+        formRegister.style.display = "block";
+        formLogin.style.display = "none";
+      });
+
+      formLogin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("loginEmail").value.trim().toLowerCase();
+        const senha = $("loginPassword").value;
+        const btn = formLogin.querySelector("button[type='submit']");
+        btn.disabled = true;
+
+        try {
+          await signInWithEmailAndPassword(auth, email, senha);
+          formLogin.reset();
+          mostrarToast("Login realizado com sucesso!", "success");
+        } catch (err) {
+          let msg = "Erro ao entrar. Verifique e-mail e senha.";
+          if (
+            err.code === "auth/invalid-credential" ||
+            err.code === "auth/user-not-found" ||
+            err.code === "auth/wrong-password"
+          ) {
+            msg = "E-mail ou senha inválidos.";
+          } else if (err.code === "auth/too-many-requests") {
+            msg = "Muitas tentativas. Aguarde um pouco e tente novamente.";
+          }
+          mostrarToast(msg, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      formRegister.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nome = $("regName").value.trim();
+        const email = $("regEmail").value.trim().toLowerCase();
+        const senha = $("regPassword").value;
+        const posicao = $("regPosition").value || "Linha";
+        const nivel = Number($("regSkill").value || 3);
+        const telefone = $("regPhone").value.trim();
+        const btn = formRegister.querySelector("button[type='submit']");
+        btn.disabled = true;
+
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, senha);
+          await updateProfile(cred.user, { displayName: nome });
+
+          const isAdminAccount = email === ADMIN_EMAIL.toLowerCase();
+
+          await setDoc(doc(db, "jogadores", cred.user.uid), {
+            uid: cred.user.uid,
+            nome,
+            email,
+            posicao,
+            nivel,
+            telefone,
+            tipo: "Mensalista",
+            ativo: true,
+            isAdmin: isAdminAccount,
+            gols: 0,
+            assistencias: 0,
+            jogos: 0,
+            criadoEm: serverTimestamp()
+          });
+
+          formRegister.reset();
+          mostrarToast("Cadastro concluído! Você já está na lista de jogadores.", "success");
+        } catch (err) {
+          let msg = "Não foi possível criar a conta.";
+          if (err.code === "auth/email-already-in-use") {
+            msg = "Este e-mail já está em uso. Tente fazer login.";
+          } else if (err.code === "auth/weak-password") {
+            msg = "A senha deve ter pelo menos 6 caracteres.";
+          }
+          mostrarToast(msg, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("btnLogout").addEventListener("click", async () => {
+        limparListenersFirestore();
+        await signOut(auth);
+        mostrarToast("Você saiu da conta.", "info");
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const authScreen = $("authScreen");
+      const mainAppWrapper = $("mainAppWrapper");
+
+      if (user) {
+        state.currentUser = user;
+        state.isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+        const jogadorRef = doc(db, "jogadores", user.uid);
+        const snap = await getDoc(jogadorRef);
+        if (!snap.exists()) {
+          await setDoc(jogadorRef, {
+            uid: user.uid,
+            nome: user.displayName || (state.isAdmin ? "Administrador" : user.email.split("@")[0]),
+            email: (user.email || "").toLowerCase(),
+            posicao: "Linha",
+            nivel: 3,
+            telefone: "",
+            tipo: "Mensalista",
+            ativo: true,
+            isAdmin: state.isAdmin,
+            gols: 0,
+            assistencias: 0,
+            jogos: 0,
+            criadoEm: serverTimestamp()
+          });
+        }
+
+        authScreen.style.display = "none";
+        mainAppWrapper.style.display = "block";
+        aplicarPermissoesUI();
+        iniciarListenersTempoReal();
+      } else {
+        state.currentUser = null;
+        state.isAdmin = false;
+        limparListenersFirestore();
+        authScreen.style.display = "flex";
+        mainAppWrapper.style.display = "none";
+      }
+    });
+
+    function aplicarPermissoesUI() {
+      $("currentUserDisplay").textContent =
+        state.currentUser.displayName || state.currentUser.email;
+      const badge = $("currentUserRole");
+      badge.textContent = state.isAdmin ? "Administrador" : "Jogador";
+      badge.className = state.isAdmin ? "badge badge-admin" : "badge badge-player";
+
+      document.querySelectorAll(".admin-only").forEach((el) => {
+        el.style.display = state.isAdmin ? "" : "none";
+      });
+    }
+
+    // ==================== LISTENERS EM TEMPO REAL ====================
+    function limparListenersFirestore() {
+      state.unsubscribers.forEach((unsub) => {
+        if (typeof unsub === "function") unsub();
+      });
+      state.unsubscribers = [];
+    }
+
+    function iniciarListenersTempoReal() {
+      limparListenersFirestore();
+
+      state.unsubscribers.push(
+        onSnapshot(query(collection(db, "jogadores"), orderBy("nome", "asc")), (snap) => {
+          state.jogadores = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderizarTudo();
+        })
+      );
+
+      state.unsubscribers.push(
+        onSnapshot(query(collection(db, "partidas"), orderBy("data", "desc")), (snap) => {
+          state.partidas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderizarTudo();
+        })
+      );
+
+      state.unsubscribers.push(
+        onSnapshot(query(collection(db, "pagamentos"), orderBy("data", "desc")), (snap) => {
+          state.pagamentos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderizarTudo();
+        })
+      );
+
+      state.unsubscribers.push(
+        onSnapshot(query(collection(db, "financeiro"), orderBy("data", "desc")), (snap) => {
+          state.financeiro = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderizarTudo();
+        })
+      );
+
+      state.unsubscribers.push(
+        onSnapshot(query(collection(db, "historico"), orderBy("data", "desc")), (snap) => {
+          state.historico = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderizarTudo();
+        })
+      );
+
+      state.unsubscribers.push(
+        onSnapshot(doc(db, "configuracoes", "geral"), (snap) => {
+          if (snap.exists()) {
+            state.config = { ...state.config, ...snap.data() };
+          }
+          renderizarConfiguracoes();
+          renderizarPainel();
+        })
+      );
+    }
+
+    function renderizarTudo() {
+      renderizarPainel();
+      renderizarJogadores();
+      renderizarPartidas();
+      renderizarPresencas();
+      renderizarSelectPartidasEquipes();
+      renderizarPagamentos();
+      renderizarFinanceiro();
+      renderizarHistorico();
+      renderizarRelatorios();
+    }
+
+    // ==================== NAVEGAÇÃO DAS ABAS ====================
+    function configurarNavegacaoAbas() {
+      const botoes = document.querySelectorAll(".nav-btn[data-tab]");
+      const paineis = document.querySelectorAll(".tab-pane");
+
+      botoes.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const alvo = btn.getAttribute("data-tab");
+          botoes.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          paineis.forEach((p) => p.classList.remove("active"));
+          const sec = $(alvo);
+          if (sec) sec.classList.add("active");
+        });
+      });
+    }
+
+    // ==================== 1. PAINEL ====================
+    function renderizarPainel() {
+      const ativos = state.jogadores.filter((j) => j.ativo !== false).length;
+      const entradas = state.financeiro
+        .filter((f) => f.tipo === "Entrada")
+        .reduce((acc, item) => acc + Number(item.valor || 0), 0);
+      const saidas = state.financeiro
+        .filter((f) => f.tipo === "Saída")
+        .reduce((acc, item) => acc + Number(item.valor || 0), 0);
+
+      $("dashTotalJogadores").textContent = ativos;
+      $("dashTotalPartidas").textContent = state.historico.length;
+      $("dashSaldoCaixa").textContent = formatMoeda(entradas - saidas);
+
+      const abertas = state.partidas
+        .filter((p) => p.status !== "Encerrada")
+        .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+      const proxima = abertas[0];
+      const box = $("dashProximaPartida");
+
+      if (!proxima) {
+        box.innerHTML = `<p class="muted">Nenhuma partida aberta no momento.</p>`;
+        return;
+      }
+
+      const confirmados = proxima.confirmados || [];
+      const jaConfirmado = confirmados.includes(state.currentUser?.uid);
+
+      box.innerHTML = `
+        <div>
+          <h4>${proxima.titulo || "Partida TELECOM F.C."}</h4>
+          <p class="muted" style="margin: 4px 0;">
+            📅 ${formatData(proxima.data)} às ${proxima.horario || state.config.horarioPadrao} • 📍 ${proxima.local || state.config.localPadrao}
+          </p>
+          <p style="margin-bottom: 12px;">
+            <strong>Confirmados:</strong> ${confirmados.length} / ${proxima.limiteVagas || 20}
+          </p>
+          <button type="button" class="btn ${jaConfirmado ? "btn-danger" : "btn-success"}" onclick="window.alternarPresenca('${proxima.id}')">
+            ${jaConfirmado ? "Cancelar Minha Presença" : "Confirmar Minha Presença"}
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 2. JOGADORES ====================
+    function renderizarJogadores() {
+      const tbody = $("listaJogadoresBody");
+      const termo = ($("buscaJogador").value || "").toLowerCase().trim();
+
+      const lista = state.jogadores.filter(
+        (j) =>
+          (j.nome || "").toLowerCase().includes(termo) ||
+          (j.posicao || "").toLowerCase().includes(termo)
+      );
+
+      tbody.innerHTML = lista
+        .map((j) => {
+          const nivel = Math.min(5, Math.max(1, Number(j.nivel || 3)));
+          const estrelas = "★".repeat(nivel) + "☆".repeat(5 - nivel);
+          const acoes = state.isAdmin
+            ? `
+              <button type="button" class="btn btn-xs btn-warning" onclick="window.editarJogador('${j.id}')">Editar</button>
+              <button type="button" class="btn btn-xs btn-danger" onclick="window.excluirJogador('${j.id}', '${(j.nome || "").replace(/'/g, "\\'")}')">Excluir</button>
+            `
+            : `<span class="muted">Visualização</span>`;
+
+          return `
+            <tr>
+              <td><strong>${j.nome}</strong> ${j.isAdmin ? '<span class="badge badge-admin">Admin</span>' : ""}</td>
+              <td>${j.posicao || "Linha"}</td>
+              <td>${estrelas}</td>
+              <td>${j.tipo || "Mensalista"}</td>
+              <td>${j.gols || 0}G / ${j.assistencias || 0}A</td>
+              <td>${acoes}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function configurarEventosJogadores() {
+      $("buscaJogador").addEventListener("input", renderizarJogadores);
+
+      $("formNovoJogador").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode adicionar jogadores.", "error");
+
+        const nome = $("adminPlayerName").value.trim();
+        const posicao = $("adminPlayerPosition").value;
+        const nivel = Number($("adminPlayerSkill").value || 3);
+        const tipo = $("adminPlayerType").value;
+
+        if (!nome) return;
+
+        try {
+          await addDoc(collection(db, "jogadores"), {
+            nome,
+            posicao,
+            nivel,
+            tipo,
+            ativo: true,
+            isAdmin: false,
+            gols: 0,
+            assistencias: 0,
+            jogos: 0,
+            criadoEm: serverTimestamp()
+          });
+          e.target.reset();
+          mostrarToast("Jogador adicionado!", "success");
+        } catch (err) {
+          mostrarToast("Erro ao adicionar jogador.", "error");
+        }
+      });
+    }
+
+    window.editarJogador = async (id) => {
+      if (!state.isAdmin) return;
+      const jog = state.jogadores.find((item) => item.id === id);
+      if (!jog) return;
+
+      const nome = prompt("Nome do jogador:", jog.nome);
+      if (nome === null) return;
+      const posicao = prompt("Posição:", jog.posicao || "Linha");
+      if (posicao === null) return;
+      const nivel = Number(prompt("Nível técnico (1 a 5):", jog.nivel || 3));
+
+      try {
+        await updateDoc(doc(db, "jogadores", id), {
+          nome: nome.trim() || jog.nome,
+          posicao: posicao.trim() || jog.posicao,
+          nivel: Math.min(5, Math.max(1, nivel || 3))
+        });
+        mostrarToast("Jogador atualizado!", "success");
+      } catch (err) {
+        mostrarToast("Erro ao atualizar jogador.", "error");
+      }
+    };
+
+    window.excluirJogador = async (id, nome) => {
+      if (!state.isAdmin) return;
+      if (!confirm(`Excluir ${nome} da lista de jogadores?`)) return;
+      try {
+        await deleteDoc(doc(db, "jogadores", id));
+        mostrarToast("Jogador removido.", "success");
+      } catch (err) {
+        mostrarToast("Erro ao remover jogador.", "error");
+      }
+    };
+
+    // ==================== 3. PARTIDAS ====================
+    function renderizarPartidas() {
+      const container = $("listaPartidasContainer");
+      if (!state.partidas.length) {
+        container.innerHTML = `<div class="card"><p class="muted">Nenhuma partida cadastrada ainda.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = state.partidas
+        .map((p) => {
+          const confirmados = p.confirmados || [];
+          const jaVai = confirmados.includes(state.currentUser?.uid);
+          const encerrada = p.status === "Encerrada";
+
+          return `
+            <div class="card">
+              <div class="match-header">
+                <h4>${p.titulo || "Partida TELECOM F.C."}</h4>
+                <span class="badge ${encerrada ? "badge-closed" : "badge-open"}">${p.status || "Aberta"}</span>
+              </div>
+              <p class="muted">📅 ${formatData(p.data)} às ${p.horario || "20:00"} • 📍 ${p.local || state.config.localPadrao}</p>
+              <p style="margin-top: 6px;"><strong>Confirmados:</strong> ${confirmados.length} / ${p.limiteVagas || 20}</p>
+              <div class="match-actions">
+                ${
+                  !encerrada
+                    ? `<button type="button" class="btn btn-sm ${jaVai ? "btn-danger" : "btn-success"}" onclick="window.alternarPresenca('${p.id}')">
+                        ${jaVai ? "Cancelar Presença" : "Confirmar Presença"}
+                       </button>`
+                    : ""
+                }
+                ${
+                  state.isAdmin && !encerrada
+                    ? `<button type="button" class="btn btn-sm btn-primary" onclick="window.encerrarPartida('${p.id}')">Encerrar Partida</button>`
+                    : ""
+                }
+                ${
+                  state.isAdmin
+                    ? `<button type="button" class="btn btn-sm btn-outline-danger" onclick="window.excluirPartida('${p.id}')">Excluir</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function configurarEventosPartidas() {
+      $("formNovaPartida").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode criar partidas.", "error");
+
+        const titulo = $("matchTitle").value.trim() || "Pelada TELECOM F.C.";
+        const data = $("matchDate").value;
+        const horario = $("matchTime").value || state.config.horarioPadrao;
+        const local = $("matchLocation").value.trim() || state.config.localPadrao;
+        const limiteVagas = Number($("matchMaxPlayers").value || 20);
+
+        if (!data) return mostrarToast("Informe a data da partida.", "error");
+
+        try {
+          await addDoc(collection(db, "partidas"), {
+            titulo,
+            data,
+            horario,
+            local,
+            limiteVagas,
+            status: "Aberta",
+            confirmados: [],
+            criadoEm: serverTimestamp()
+          });
+          e.target.reset();
+          $("matchTime").value = state.config.horarioPadrao;
+          $("matchMaxPlayers").value = 20;
+          mostrarToast("Partida criada!", "success");
+        } catch (err) {
+          mostrarToast("Erro ao criar partida.", "error");
+        }
+      });
+    }
+
+    window.excluirPartida = async (id) => {
+      if (!state.isAdmin) return;
+      if (!confirm("Deseja excluir esta partida?")) return;
+      await deleteDoc(doc(db, "partidas", id));
+      mostrarToast("Partida excluída.", "success");
+    };
+
+    window.encerrarPartida = async (id) => {
+      if (!state.isAdmin) return;
+      const partida = state.partidas.find((p) => p.id === id);
+      if (!partida) return;
+
+      const placarA = prompt("Gols do Time A:", "0");
+      if (placarA === null) return;
+      const placarB = prompt("Gols do Time B:", "0");
+      if (placarB === null) return;
+
+      try {
+        await updateDoc(doc(db, "partidas", id), { status: "Encerrada" });
+        await addDoc(collection(db, "historico"), {
+          partidaId: id,
+          titulo: partida.titulo,
+          data: partida.data,
+          local: partida.local || state.config.localPadrao,
+          placarA: Number(placarA || 0),
+          placarB: Number(placarB || 0),
+          participantes: partida.confirmados || [],
+          criadoEm: serverTimestamp()
+        });
+        mostrarToast("Partida encerrada e salva no histórico!", "success");
+      } catch (err) {
+        mostrarToast("Erro ao encerrar partida.", "error");
+      }
+    };
+
+    // ==================== 4. PRESENÇAS ====================
+    window.alternarPresenca = async (partidaId) => {
+      if (!state.currentUser) return;
+      const partida = state.partidas.find((p) => p.id === partidaId);
+      if (!partida) return;
+
+      const uid = state.currentUser.uid;
+      const confirmados = partida.confirmados || [];
+      const jaConfirmado = confirmados.includes(uid);
+
+      if (!jaConfirmado && confirmados.length >= (partida.limiteVagas || 20)) {
+        return mostrarToast("Limite de vagas atingido para esta partida.", "error");
+      }
+
+      try {
+        await updateDoc(doc(db, "partidas", partidaId), {
+          confirmados: jaConfirmado ? arrayRemove(uid) : arrayUnion(uid)
+        });
+        mostrarToast(
+          jaConfirmado ? "Presença cancelada." : "Presença confirmada!",
+          "success"
+        );
+      } catch (err) {
+        mostrarToast("Erro ao atualizar presença.", "error");
+      }
+    };
+
+    window.adminAlternarPresenca = async (partidaId, jogadorId, remover) => {
+      if (!state.isAdmin) return;
+      await updateDoc(doc(db, "partidas", partidaId), {
+        confirmados: remover ? arrayRemove(jogadorId) : arrayUnion(jogadorId)
+      });
+    };
+
+    function renderizarPresencas() {
+      const container = $("listaPresencasContainer");
+      const abertas = state.partidas.filter((p) => p.status !== "Encerrada");
+
+      if (!abertas.length) {
+        container.innerHTML = `<div class="card"><p class="muted">Nenhuma partida aberta para confirmação de presença.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = abertas
+        .map((p) => {
+          const confirmados = p.confirmados || [];
+          const itens = confirmados
+            .map((uid, idx) => {
+              const jog = state.jogadores.find((j) => j.id === uid);
+              const nome = jog ? jog.nome : "Jogador";
+              const pos = jog ? jog.posicao : "Linha";
+              const btnRem = state.isAdmin
+                ? `<button type="button" class="btn btn-xs btn-danger" onclick="window.adminAlternarPresenca('${p.id}', '${uid}', true)">Remover</button>`
+                : "";
+              return `<li><span>${idx + 1}. <strong>${nome}</strong> <small class="muted">(${pos})</small></span>${btnRem}</li>`;
+            })
+            .join("");
+
+          let extraAdmin = "";
+          if (state.isAdmin) {
+            const disponiveis = state.jogadores.filter((j) => !confirmados.includes(j.id));
+            extraAdmin = `
+              <div class="admin-add-presence" style="margin-top: 12px;">
+                <select id="addPres_${p.id}">
+                  <option value="">Selecionar jogador para adicionar...</option>
+                  ${disponiveis.map((j) => `<option value="${j.id}">${j.nome} (${j.posicao})</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-sm btn-primary" onclick="
+                  const s = document.getElementById('addPres_${p.id}');
+                  if (s && s.value) window.adminAlternarPresenca('${p.id}', s.value, false);
+                ">Adicionar</button>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="card">
+              <h4>${p.titulo} • ${formatData(p.data)} (${confirmados.length}/${p.limiteVagas || 20})</h4>
+              <ul class="presence-list">${itens || `<li class="muted">Nenhum jogador confirmado ainda.</li>`}</ul>
+              ${extraAdmin}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ==================== 5. MONTAR EQUIPES ====================
+    function renderizarSelectPartidasEquipes() {
+      const sel = $("selectPartidaSorteio");
+      const atual = sel.value;
+      sel.innerHTML =
+        `<option value="">Selecione uma partida...</option>` +
+        state.partidas
+          .map(
+            (p) =>
+              `<option value="${p.id}">${p.titulo} (${formatData(p.data)}) - ${(p.confirmados || []).length} confirmados</option>`
+          )
+          .join("");
+      if (atual) sel.value = atual;
+    }
+
+    function configurarEventosEquipes() {
+      $("btnSortearEquipes").addEventListener("click", () => {
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode sortear times.", "error");
+
+        const partidaId = $("selectPartidaSorteio").value;
+        const qtdTimes = Number($("numTimesSorteio").value || 2);
+        const resultado = $("resultadoEquipesContainer");
+
+        if (!partidaId) return mostrarToast("Selecione uma partida.", "error");
+        const partida = state.partidas.find((p) => p.id === partidaId);
+        if (!partida) return;
+
+        const jogadoresPartida = (partida.confirmados || [])
+          .map((uid) => state.jogadores.find((j) => j.id === uid))
+          .filter(Boolean);
+
+        if (jogadoresPartida.length < qtdTimes) {
+          return mostrarToast("Jogadores confirmados insuficientes para montar os times.", "error");
+        }
+
+        const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+        const goleiros = shuffle(jogadoresPartida.filter((j) => j.posicao === "Goleiro")).sort(
+          (a, b) => (b.nivel || 3) - (a.nivel || 3)
+        );
+        const linha = shuffle(jogadoresPartida.filter((j) => j.posicao !== "Goleiro")).sort(
+          (a, b) => (b.nivel || 3) - (a.nivel || 3)
+        );
+
+        const times = Array.from({ length: qtdTimes }, (_, i) => ({
+          nome: `Time ${String.fromCharCode(65 + i)}`,
+          jogadores: [],
+          forca: 0
+        }));
+
+        goleiros.forEach((g, i) => {
+          const t = times[i % qtdTimes];
+          t.jogadores.push(g);
+          t.forca += Number(g.nivel || 3);
+        });
+
+        linha.forEach((j, i) => {
+          const rodada = Math.floor(i / qtdTimes);
+          const pos = i % qtdTimes;
+          const idx = rodada % 2 === 0 ? pos : qtdTimes - 1 - pos;
+          times[idx].jogadores.push(j);
+          times[idx].forca += Number(j.nivel || 3);
+        });
+
+        resultado.innerHTML = times
+          .map(
+            (t) => `
+            <div class="card">
+              <h4>${t.nome} <span class="badge">Força: ${t.forca}</span></h4>
+              <ul class="presence-list">
+                ${t.jogadores
+                  .map(
+                    (j) =>
+                      `<li><span><strong>${j.nome}</strong> <small class="muted">(${j.posicao})</small></span><span>${"★".repeat(j.nivel || 3)}</span></li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>
+          `
+          )
+          .join("");
+
+        mostrarToast("Equipes sorteadas!", "success");
+      });
+    }
+
+    // ==================== 6. PAGAMENTOS ====================
+    function renderizarPagamentos() {
+      const sel = $("pagJogadorId");
+      const valorAtual = sel.value;
+      sel.innerHTML =
+        `<option value="">Selecione o jogador...</option>` +
+        state.jogadores.map((j) => `<option value="${j.id}">${j.nome}</option>`).join("");
+      if (valorAtual) sel.value = valorAtual;
+
+      const tbody = $("listaPagamentosBody");
+      tbody.innerHTML = state.pagamentos
+        .map((pg) => {
+          const btnDel = state.isAdmin
+            ? `<button type="button" class="btn btn-xs btn-danger" onclick="window.excluirPagamento('${pg.id}')">Excluir</button>`
+            : `<span class="muted">-</span>`;
+          return `
+            <tr>
+              <td>${pg.jogadorNome}</td>
+              <td>${pg.referencia || "-"}</td>
+              <td>${formatMoeda(pg.valor)}</td>
+              <td><span class="badge ${pg.status === "Pago" ? "badge-success" : "badge-warning"}">${pg.status}</span></td>
+              <td>${formatData(pg.data)}</td>
+              <td>${btnDel}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function configurarEventosPagamentos() {
+      $("formNovoPagamento").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode registrar pagamentos.", "error");
+
+        const jogadorId = $("pagJogadorId").value;
+        const jogador = state.jogadores.find((j) => j.id === jogadorId);
+        const referencia = $("pagReferencia").value.trim() || "Mensalidade";
+        const valor = Number($("pagValor").value || 0);
+        const status = $("pagStatus").value;
+        const data = $("pagData").value || new Date().toISOString().split("T")[0];
+
+        if (!jogador || valor <= 0) return mostrarToast("Selecione o jogador e informe um valor válido.", "error");
+
+        try {
+          await addDoc(collection(db, "pagamentos"), {
+            jogadorId,
+            jogadorNome: jogador.nome,
+            referencia,
+            valor,
+            status,
+            data,
+            criadoEm: serverTimestamp()
+          });
+
+          if (status === "Pago") {
+            await addDoc(collection(db, "financeiro"), {
+              descricao: `Pagamento (${referencia}) - ${jogador.nome}`,
+              tipo: "Entrada",
+              valor,
+              data,
+              criadoEm: serverTimestamp()
+            });
+          }
+
+          e.target.reset();
+          mostrarToast("Pagamento registrado!", "success");
+        } catch (err) {
+          mostrarToast("Erro ao registrar pagamento.", "error");
+        }
+      });
+    }
+
+    window.excluirPagamento = async (id) => {
+      if (!state.isAdmin) return;
+      if (!confirm("Excluir este pagamento?")) return;
+      await deleteDoc(doc(db, "pagamentos", id));
+      mostrarToast("Pagamento excluído.", "success");
+    };
+
+    // ==================== 7. FINANCEIRO ====================
+    function renderizarFinanceiro() {
+      let entradas = 0;
+      let saidas = 0;
+
+      state.financeiro.forEach((f) => {
+        if (f.tipo === "Entrada") entradas += Number(f.valor || 0);
+        else saidas += Number(f.valor || 0);
+      });
+
+      $("finTotalEntradas").textContent = formatMoeda(entradas);
+      $("finTotalSaidas").textContent = formatMoeda(saidas);
+      $("finSaldoAtual").textContent = formatMoeda(entradas - saidas);
+
+      const tbody = $("listaFinanceiroBody");
+      tbody.innerHTML = state.financeiro
+        .map((f) => {
+          const isEntrada = f.tipo === "Entrada";
+          const btnDel = state.isAdmin
+            ? `<button type="button" class="btn btn-xs btn-danger" onclick="window.excluirFinanceiro('${f.id}')">Excluir</button>`
+            : `<span class="muted">-</span>`;
+          return `
+            <tr>
+              <td>${formatData(f.data)}</td>
+              <td>${f.descricao}</td>
+              <td><span class="badge ${isEntrada ? "badge-success" : "badge-danger"}">${f.tipo}</span></td>
+              <td style="color:${isEntrada ? "var(--accent)" : "var(--danger)"}; font-weight:700;">
+                ${isEntrada ? "+" : "-"} ${formatMoeda(f.valor)}
+              </td>
+              <td>${btnDel}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function configurarEventosFinanceiro() {
+      $("formNovoFinanceiro").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode lançar no financeiro.", "error");
+
+        const descricao = $("finDescricao").value.trim();
+        const tipo = $("finTipo").value;
+        const valor = Number($("finValor").value || 0);
+        const data = $("finData").value || new Date().toISOString().split("T")[0];
+
+        if (!descricao || valor <= 0) return mostrarToast("Preencha descrição e valor.", "error");
+
+        try {
+          await addDoc(collection(db, "financeiro"), {
+            descricao,
+            tipo,
+            valor,
+            data,
+            criadoEm: serverTimestamp()
+          });
+          e.target.reset();
+          mostrarToast("Lançamento adicionado ao caixa!", "success");
+        } catch (err) {
+          mostrarToast("Erro ao salvar lançamento.", "error");
+        }
+      });
+    }
+
+    window.excluirFinanceiro = async (id) => {
+      if (!state.isAdmin) return;
+      if (!confirm("Excluir este lançamento financeiro?")) return;
+      await deleteDoc(doc(db, "financeiro", id));
+      mostrarToast("Lançamento excluído.", "success");
+    };
+
+    // ==================== 8. HISTÓRICO ====================
+    function renderizarHistorico() {
+      const container = $("listaHistoricoContainer");
+      if (!state.historico.length) {
+        container.innerHTML = `<div class="card"><p class="muted">Nenhuma partida registrada no histórico.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = state.historico
+        .map(
+          (h) => `
+          <div class="card">
+            <h4>${h.titulo || "Partida TELECOM F.C."} • ${formatData(h.data)}</h4>
+            <p class="scoreboard">Time A <strong>${h.placarA ?? 0}</strong> x <strong>${h.placarB ?? 0}</strong> Time B</p>
+            <p class="muted">📍 ${h.local || "-"} • 👥 ${(h.participantes || []).length} jogadores</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // ==================== 9. RELATÓRIOS ====================
+    function renderizarRelatorios() {
+      const container = $("relatoriosContainer");
+      const contagem = {};
+      state.jogadores.forEach((j) => (contagem[j.id] = 0));
+
+      [...state.partidas, ...state.historico].forEach((p) => {
+        const lista = p.confirmados || p.participantes || [];
+        lista.forEach((uid) => {
+          if (contagem[uid] !== undefined) contagem[uid] += 1;
+        });
+      });
+
+      const ranking = state.jogadores
+        .map((j) => ({ ...j, presencas: contagem[j.id] || 0 }))
+        .sort((a, b) => b.presencas - a.presencas);
+
+      container.innerHTML = `
+        <div class="card">
+          <h4>Ranking de Presenças</h4>
+          <div class="table-responsive" style="margin-top: 10px;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jogador</th>
+                  <th>Posição</th>
+                  <th>Presenças</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ranking
+                  .map(
+                    (j, idx) => `
+                  <tr>
+                    <td>${idx + 1}º</td>
+                    <td><strong>${j.nome}</strong></td>
+                    <td>${j.posicao || "Linha"}</td>
+                    <td><strong>${j.presencas}</strong></td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 10. CONFIGURAÇÕES ====================
+    function renderizarConfiguracoes() {
+      $("cfgNomeTime").value = state.config.nomeTime || "TELECOM F.C.";
+      $("cfgMensalidade").value = state.config.valorMensalidade ?? 50;
+      $("cfgDiaria").value = state.config.valorDiaria ?? 15;
+      $("cfgJogadoresPorTime").value = state.config.jogadoresPorTime ?? 5;
+      $("cfgHorarioPadrao").value = state.config.horarioPadrao || "20:00";
+      $("cfgLocalPadrao").value = state.config.localPadrao || "Arena Telecom";
+    }
+
+    function configurarEventosConfiguracoes() {
+      $("formConfiguracoes").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return mostrarToast("Apenas o administrador pode alterar configurações.", "error");
+
+        const dados = {
+          nomeTime: $("cfgNomeTime").value.trim() || "TELECOM F.C.",
+          valorMensalidade: Number($("cfgMensalidade").value || 50),
+          valorDiaria: Number($("cfgDiaria").value || 15),
+          jogadoresPorTime: Number($("cfgJogadoresPorTime").value || 5),
+          horarioPadrao: $("cfgHorarioPadrao").value || "20:00",
+          localPadrao: $("cfgLocalPadrao").value.trim() || "Arena Telecom",
+          atualizadoEm: serverTimestamp()
+        };
+
+        try {
+          await setDoc(doc(db, "configuracoes", "geral"), dados, { merge: true });
+          mostrarToast("Configurações salvas!", "success");
+        } catch (err) {
+          mostrarToast("Erro ao salvar configurações.", "error");
+        }
+      });
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    configurarEventosAuth();
+    configurarNavegacaoAbas();
+    configurarEventosJogadores();
+    configurarEventosPartidas();
+    configurarEventosEquipes();
+    configurarEventosPagamentos();
+    configurarEventosFinanceiro();
+    configurarEventosConfiguracoes();
+  </script>
+</body>
 </html>
