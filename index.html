@@ -223,6 +223,18 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    /* Checkbox estilizado (tema escuro) */
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      accent-color: var(--red-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     input[type="file"] {
       padding: 7px 10px;
       font-size: 0.82rem;
@@ -733,6 +745,36 @@
       font-weight: 800;
       color: #fda4af;
       margin: 6px 0;
+    }
+
+    /* ==================== ÁREA DE DIVISÃO DE DESPESA ==================== */
+    .divisao-area {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .divisao-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .divisao-preview {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(225, 29, 72, 0.08);
+      border: 1px dashed rgba(244, 63, 94, 0.35);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: #fecdd3;
     }
 
     /* ==================== TOAST ==================== */
@@ -1408,28 +1450,57 @@
 
           <div class="panel-card admin-only">
             <h3 style="margin-bottom: 12px;">Novo lançamento</h3>
-            <form id="formNovoFinanceiro" class="form-row" style="align-items: end;">
-              <div class="form-group">
-                <label for="finDescricao">Descrição</label>
-                <input type="text" id="finDescricao" required placeholder="Ex: Campo / Material" />
+            <form id="formNovoFinanceiro">
+              <div class="form-row" style="align-items: end;">
+                <div class="form-group">
+                  <label for="finDescricao">Descrição</label>
+                  <input type="text" id="finDescricao" required placeholder="Ex: Campo / Material" />
+                </div>
+                <div class="form-group">
+                  <label for="finTipo">Tipo</label>
+                  <select id="finTipo">
+                    <option value="Entrada">Entrada</option>
+                    <option value="Despesa">Despesa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="finValor">Valor (R$)</label>
+                  <input type="number" id="finValor" step="0.01" min="0.01" required placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                  <label for="finData">Data</label>
+                  <input type="date" id="finData" />
+                </div>
+                <div class="form-group">
+                  <button type="submit" class="btn btn-red btn-block">Lançar</button>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="finTipo">Tipo</label>
-                <select id="finTipo">
-                  <option value="Entrada">Entrada</option>
-                  <option value="Despesa">Despesa</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="finValor">Valor (R$)</label>
-                <input type="number" id="finValor" step="0.01" min="0.01" required placeholder="0.00" />
-              </div>
-              <div class="form-group">
-                <label for="finData">Data</label>
-                <input type="date" id="finData" />
-              </div>
-              <div class="form-group">
-                <button type="submit" class="btn btn-red btn-block">Lançar</button>
+
+              <!-- Área de divisão automática (visível apenas para Despesa) -->
+              <div id="finDividirArea" class="divisao-area" style="display: none;">
+                <label class="divisao-check-label">
+                  <input type="checkbox" id="finDividir" />
+                  <span>Dividir automaticamente entre jogadores (cria contribuições pendentes)</span>
+                </label>
+
+                <div id="finDividirOpcoes" style="display: none; margin-top: 12px;">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="finDividirModo">Dividir entre</label>
+                      <select id="finDividirModo">
+                        <option value="partida">Confirmados de uma partida</option>
+                        <option value="todos">Todos os jogadores ativos</option>
+                      </select>
+                    </div>
+                    <div class="form-group" id="finDividirPartidaGroup">
+                      <label for="finDividirPartida">Partida</label>
+                      <select id="finDividirPartida">
+                        <option value="">Selecione...</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div id="finDividirPreview" class="divisao-preview">—</div>
+                </div>
               </div>
             </form>
           </div>
@@ -1980,6 +2051,10 @@
       renderFinanceiro();
       renderHistorico();
       renderRelatorios();
+      // Atualiza a prévia de divisão se o admin estiver com ela aberta
+      if (typeof window.__atualizarPreviaDivisao === "function") {
+        window.__atualizarPreviaDivisao();
+      }
     }
 
     // ==================== ATALHOS DO TOPO E NAVEGAÇÃO ====================
@@ -2472,9 +2547,19 @@
 
       $("listaPagamentosBody").innerHTML = state.pagamentos
         .map((pg) => {
-          const btn = state.isAdmin
-            ? `<button type="button" class="btn btn-xs btn-danger" onclick="window.excluirPagamento('${pg.id}')">Excluir</button>`
-            : `<span class="muted">-</span>`;
+          const acoes = [];
+          if (state.isAdmin) {
+            if (pg.status === "Pendente") {
+              acoes.push(
+                `<button type="button" class="btn btn-xs btn-success" onclick="window.marcarPagamentoPago('${pg.id}')">Marcar pago</button>`
+              );
+            }
+            acoes.push(
+              `<button type="button" class="btn btn-xs btn-danger" onclick="window.excluirPagamento('${pg.id}')">Excluir</button>`
+            );
+          } else {
+            acoes.push(`<span class="muted">-</span>`);
+          }
           return `
             <tr>
               <td>${pg.jogadorNome}</td>
@@ -2482,7 +2567,7 @@
               <td>${formatMoeda(pg.valor)}</td>
               <td><span class="badge ${pg.status === "Pago" ? "badge-paid" : "badge-pending"}">${pg.status}</span></td>
               <td>${formatData(pg.data)}</td>
-              <td>${btn}</td>
+              <td><div class="inline-flex-gap" style="margin-top:0; gap:6px;">${acoes.join("")}</div></td>
             </tr>
           `;
         })
@@ -2527,6 +2612,27 @@
       });
     }
 
+    window.marcarPagamentoPago = async (id) => {
+      if (!state.isAdmin) return;
+      const pg = state.pagamentos.find((x) => x.id === id);
+      if (!pg || pg.status === "Pago") return;
+
+      try {
+        await updateDoc(doc(db, "pagamentos", id), { status: "Pago" });
+        // Regista a entrada correspondente no financeiro (não duplica: só cria agora)
+        await addDoc(collection(db, "financeiro"), {
+          descricao: `${pg.referencia || "Contribuição"} — ${pg.jogadorNome}`,
+          tipo: "Entrada",
+          valor: Number(pg.valor || 0),
+          data: new Date().toISOString().slice(0, 10),
+          criadoEm: serverTimestamp()
+        });
+        toast("Pagamento marcado como pago e entrada registada no financeiro.", "success");
+      } catch (err) {
+        toast("Erro ao marcar pagamento como pago.", "error");
+      }
+    };
+
     window.excluirPagamento = async (id) => {
       if (!state.isAdmin) return;
       if (!confirm("Excluir pagamento?")) return;
@@ -2566,7 +2672,116 @@
         .join("");
     }
 
+    // ---------- Helpers da divisão automática ----------
+    function getJogadoresAlvoDivisao() {
+      const modoSel = $("finDividirModo");
+      const partidaSel = $("finDividirPartida");
+      if (!modoSel || !partidaSel) return [];
+
+      if (modoSel.value === "partida") {
+        const partida = state.partidas.find((p) => p.id === partidaSel.value);
+        if (!partida) return [];
+        return (partida.confirmados || [])
+          .map((uid) => state.jogadores.find((j) => j.id === uid))
+          .filter(Boolean);
+      }
+      return state.jogadores.filter((j) => j.ativo !== false);
+    }
+
+    function atualizarPreviaDivisao() {
+      const preview = $("finDividirPreview");
+      const chk = $("finDividir");
+      if (!preview || !chk || !chk.checked) return;
+
+      const valor = Number($("finValor").value || 0);
+      const alvos = getJogadoresAlvoDivisao();
+
+      if (alvos.length === 0) {
+        preview.innerHTML = `<span style="color: var(--warning);">Nenhum jogador disponível para dividir — verifique a partida ou os jogadores ativos.</span>`;
+        return;
+      }
+      if (valor <= 0) {
+        preview.textContent = "Informe o valor da despesa para calcular a divisão.";
+        return;
+      }
+
+      const centsTotal = Math.round(valor * 100);
+      const baseCents = Math.floor(centsTotal / alvos.length);
+      const resto = centsTotal - baseCents * alvos.length;
+      const base = baseCents / 100;
+
+      let txt = `<strong>${alvos.length}</strong> jogador(es) → <strong>${formatMoeda(base)}</strong> cada`;
+      if (resto > 0) {
+        txt += ` <span class="muted">(+ ${formatMoeda(resto / 100)} extra no 1º jogador para fechar o total)</span>`;
+      }
+      preview.innerHTML = txt;
+    }
+    window.__atualizarPreviaDivisao = atualizarPreviaDivisao;
+
+    function renderPartidasParaDivisao() {
+      const sel = $("finDividirPartida");
+      if (!sel) return;
+      const val = sel.value;
+      const abertas = state.partidas.filter((p) => p.status !== "Encerrada");
+      sel.innerHTML =
+        `<option value="">Selecione...</option>` +
+        abertas
+          .map(
+            (p) =>
+              `<option value="${p.id}">${p.titulo} (${formatData(p.data)}) — ${(p.confirmados || []).length} confirmados</option>`
+          )
+          .join("");
+      if (val) sel.value = val;
+    }
+
+    function atualizarVisibilidadeDivisao() {
+      const chk = $("finDividir");
+      const opcoes = $("finDividirOpcoes");
+      const partidaGroup = $("finDividirPartidaGroup");
+      const modoSel = $("finDividirModo");
+      if (!chk || !opcoes || !partidaGroup || !modoSel) return;
+
+      if (!chk.checked) {
+        opcoes.style.display = "none";
+        return;
+      }
+      opcoes.style.display = "";
+      partidaGroup.style.display = modoSel.value === "partida" ? "" : "none";
+      if (modoSel.value === "partida") renderPartidasParaDivisao();
+      atualizarPreviaDivisao();
+    }
+
     function configurarFinanceiro() {
+      // Mostra a área de divisão apenas quando tipo = Despesa
+      const tipoSel = $("finTipo");
+      const area = $("finDividirArea");
+      if (tipoSel && area) {
+        const aplicarVisibilidadeTipo = () => {
+          const isDespesa = tipoSel.value === "Despesa";
+          area.style.display = isDespesa ? "" : "none";
+          if (!isDespesa) {
+            const chk = $("finDividir");
+            if (chk) chk.checked = false;
+            const opc = $("finDividirOpcoes");
+            if (opc) opc.style.display = "none";
+          }
+        };
+        tipoSel.addEventListener("change", aplicarVisibilidadeTipo);
+        aplicarVisibilidadeTipo();
+      }
+
+      // Listeners da área de divisão
+      const chk = $("finDividir");
+      const modoSel = $("finDividirModo");
+      const partidaSel = $("finDividirPartida");
+      const valorInput = $("finValor");
+
+      if (chk) chk.addEventListener("change", atualizarVisibilidadeDivisao);
+      if (modoSel) modoSel.addEventListener("change", atualizarVisibilidadeDivisao);
+      if (partidaSel) partidaSel.addEventListener("change", atualizarPreviaDivisao);
+      if (valorInput) valorInput.addEventListener("input", atualizarPreviaDivisao);
+
+      // Submit do form
       $("formNovoFinanceiro").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!state.isAdmin) return toast("Apenas o administrador pode lançar no financeiro.", "error");
@@ -2577,15 +2792,72 @@
         const data = $("finData").value || new Date().toISOString().slice(0, 10);
         if (!descricao || valor <= 0) return toast("Preencha descrição e valor.", "error");
 
-        await addDoc(collection(db, "financeiro"), {
-          descricao,
-          tipo,
-          valor,
-          data,
-          criadoEm: serverTimestamp()
-        });
-        e.target.reset();
-        toast("Lançamento guardado.", "success");
+        const dividir = tipo === "Despesa" && chk && chk.checked;
+        const alvos = dividir ? getJogadoresAlvoDivisao() : [];
+
+        if (dividir && alvos.length === 0) {
+          return toast(
+            "Selecione uma partida com confirmados ou escolha 'Todos os jogadores ativos' para dividir.",
+            "error"
+          );
+        }
+
+        try {
+          // 1) Regista a despesa no financeiro
+          await addDoc(collection(db, "financeiro"), {
+            descricao,
+            tipo,
+            valor,
+            data,
+            criadoEm: serverTimestamp()
+          });
+
+          let msg = "Lançamento guardado.";
+
+          // 2) Se for para dividir, cria as contribuições pendentes
+          if (dividir) {
+            const centsTotal = Math.round(valor * 100);
+            const baseCents = Math.floor(centsTotal / alvos.length);
+            const resto = centsTotal - baseCents * alvos.length;
+
+            let criados = 0;
+            for (let i = 0; i < alvos.length; i++) {
+              const jog = alvos[i];
+              const centsJog = baseCents + (i === 0 ? resto : 0);
+              const valorJog = centsJog / 100;
+              if (valorJog <= 0) continue;
+
+              await addDoc(collection(db, "pagamentos"), {
+                jogadorId: jog.id,
+                jogadorNome: jog.nome,
+                referencia: `Divisão: ${descricao}`,
+                valor: valorJog,
+                status: "Pendente",
+                data,
+                criadoEm: serverTimestamp()
+              });
+              criados++;
+            }
+
+            const base = baseCents / 100;
+            msg = `Despesa registada e dividida entre ${criados} jogador(es) (${formatMoeda(base)} cada${
+              resto > 0 ? `, com ${formatMoeda(resto / 100)} extra no 1º` : ""
+            }).`;
+          }
+
+          e.target.reset();
+          // Repõe tipo = Entrada e esconde a área de divisão
+          if (tipoSel) tipoSel.value = "Entrada";
+          if (area) area.style.display = "none";
+          if (chk) chk.checked = false;
+          const opc = $("finDividirOpcoes");
+          if (opc) opc.style.display = "none";
+
+          toast(msg, "success");
+        } catch (err) {
+          console.error(err);
+          toast("Erro ao lançar despesa.", "error");
+        }
       });
     }
 
