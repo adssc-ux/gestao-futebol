@@ -223,7 +223,12 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* Checkbox estilizado (tema escuro) */
+    textarea {
+      resize: vertical;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+
     input[type="checkbox"] {
       width: 18px;
       height: 18px;
@@ -289,6 +294,11 @@
       white-space: nowrap;
     }
 
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .btn-block {
       width: 100%;
     }
@@ -335,6 +345,15 @@
     .btn-warning {
       background: #92400e;
       color: #fef3c7;
+    }
+
+    .btn-whats {
+      background: #128c3e;
+      color: #fff;
+    }
+
+    .btn-whats:hover {
+      background: #1eaa4f;
     }
 
     .btn-sm {
@@ -777,7 +796,7 @@
       color: #fecdd3;
     }
 
-    /* ==================== MODAL DE EDIÇÃO ==================== */
+    /* ==================== MODAIS ==================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -813,6 +832,38 @@
     .modal-header h3 {
       font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    /* ==================== LISTA WHATSAPP ==================== */
+    .wa-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 6px;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .wa-item:last-child {
+      border-bottom: none;
+    }
+
+    .wa-item .wa-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-item .wa-tel {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    #modalWhatsappLista {
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: var(--bg-panel);
     }
 
     /* ==================== TOAST ==================== */
@@ -1096,7 +1147,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="regPhone">Telefone (opcional)</label>
+            <label for="regPhone">Telefone / WhatsApp (opcional)</label>
             <input type="tel" id="regPhone" placeholder="(48) 99999-9999" />
           </div>
         </div>
@@ -1293,6 +1344,10 @@
                   <option value="Diarista">Diarista</option>
                   <option value="Convidado">Convidado</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label for="adminPlayerPhone">Telefone (WhatsApp)</label>
+                <input type="tel" id="adminPlayerPhone" placeholder="(48) 99999-9999" />
               </div>
               <div class="form-group">
                 <button type="submit" class="btn btn-red btn-block">Salvar jogador</button>
@@ -1528,7 +1583,6 @@
                 </div>
               </div>
 
-              <!-- Área de divisão automática (visível apenas para Despesa) -->
               <div id="finDividirArea" class="divisao-area" style="display: none;">
                 <label class="divisao-check-label">
                   <input type="checkbox" id="finDividir" />
@@ -1655,6 +1709,57 @@
               <button type="submit" class="btn btn-red admin-only">Guardar configurações</button>
             </form>
           </div>
+
+          <!-- ====== WHATSAPP CONFIG ====== -->
+          <div class="panel-card admin-only">
+            <h3 style="margin-bottom: 12px;">WhatsApp — Notificações automáticas</h3>
+            <form id="formWhatsappConfig">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfgWaProvider">Modo de envio</label>
+                  <select id="cfgWaProvider">
+                    <option value="manual">Manual (abrir wa.me — grátis e confiável)</option>
+                    <option value="evolution">Evolution API (envio automático via servidor)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="cfgWaEvolutionCampos" class="form-row" style="display: none;">
+                <div class="form-group">
+                  <label for="cfgWaApiUrl">URL da Evolution API</label>
+                  <input type="text" id="cfgWaApiUrl" placeholder="https://evolution.seu-dominio.com" />
+                </div>
+                <div class="form-group">
+                  <label for="cfgWaApiKey">API Key</label>
+                  <input type="text" id="cfgWaApiKey" />
+                </div>
+                <div class="form-group">
+                  <label for="cfgWaInstancia">Instância</label>
+                  <input type="text" id="cfgWaInstancia" placeholder="telecom-fc" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfgWaMsgPartida">Mensagem — Nova partida</label>
+                <textarea id="cfgWaMsgPartida" rows="3"></textarea>
+                <small class="muted">Variáveis: {nome}, {titulo}, {data}, {horario}, {local}</small>
+              </div>
+
+              <div class="form-group">
+                <label for="cfgWaMsgDespesa">Mensagem — Nova despesa</label>
+                <textarea id="cfgWaMsgDespesa" rows="3"></textarea>
+                <small class="muted">Variáveis: {nome}, {descricao}, {valor}, {parte}, {data}</small>
+              </div>
+
+              <div class="form-group">
+                <label for="cfgWaMsgPagamento">Mensagem — Lembrete de pagamento</label>
+                <textarea id="cfgWaMsgPagamento" rows="3"></textarea>
+                <small class="muted">Variáveis: {nome}, {referencia}, {valor}, {data}</small>
+              </div>
+
+              <button type="submit" class="btn btn-red">Guardar configurações WhatsApp</button>
+            </form>
+          </div>
         </section>
       </main>
     </div>
@@ -1695,19 +1800,54 @@
             </select>
           </div>
         </div>
-        <div class="form-group">
-          <label for="editTipo">Tipo</label>
-          <select id="editTipo">
-            <option value="Mensalista">Mensalista</option>
-            <option value="Diarista">Diarista</option>
-            <option value="Convidado">Convidado</option>
-          </select>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTipo">Tipo</label>
+            <select id="editTipo">
+              <option value="Mensalista">Mensalista</option>
+              <option value="Diarista">Diarista</option>
+              <option value="Convidado">Convidado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTelefone">Telefone (WhatsApp)</label>
+            <input type="tel" id="editTelefone" placeholder="(48) 99999-9999" />
+          </div>
         </div>
         <div class="inline-flex-gap">
           <button type="submit" class="btn btn-red">Guardar alterações</button>
           <button type="button" id="btnCancelarModalEditar" class="btn btn-dark">Cancelar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOTIFICAÇÕES WHATSAPP ==================== -->
+  <div id="modalWhatsapp" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalWhatsappTitulo">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 id="modalWhatsappTitulo">Notificar jogadores</h3>
+        <button type="button" id="btnFecharModalWhatsapp" class="btn btn-xs btn-dark" aria-label="Fechar">✕</button>
+      </div>
+      <p id="modalWhatsappDescricao" class="muted" style="margin-bottom: 10px;"></p>
+      <div id="modalWhatsappAlerta" class="divisao-preview" style="margin-bottom: 10px; display: none;"></div>
+
+      <div class="inline-flex-gap" style="margin-top: 0; margin-bottom: 10px;">
+        <button type="button" class="btn btn-xs btn-dark" id="btnWaSelecionarTodos">Todos</button>
+        <button type="button" class="btn btn-xs btn-dark" id="btnWaSelecionarNenhum">Nenhum</button>
+        <span id="modalWhatsappContador" class="muted" style="font-size: 0.78rem;"></span>
+      </div>
+
+      <div id="modalWhatsappLista"></div>
+
+      <div class="inline-flex-gap">
+        <button type="button" id="btnWhatsappEnviarTodos" class="btn btn-whats">📲 Enviar para selecionados</button>
+        <button type="button" id="btnWhatsappCopiarTodos" class="btn btn-dark">📋 Copiar links</button>
+        <button type="button" id="btnWhatsappFechar" class="btn btn-dark">Fechar</button>
+      </div>
+      <p class="muted" style="font-size: 0.75rem; margin-top: 10px;">
+        Dica: no celular, use os botões individuais "📲" de cada jogador. Em desktop, "Enviar para selecionados" abre as abas em sequência (permita popups para este site).
+      </p>
     </div>
   </div>
 
@@ -1758,6 +1898,15 @@
     const ADMIN_EMAIL = "pa.ads.sc@gmail.com";
     const DEFAULT_AUTH_BG = 'url("pngtree-soccer-stadium-perspective-background-with-green-lawn-and-white-gates-image_1320973.jpg")';
 
+    const DEFAULT_TEMPLATES = {
+      partida:
+        "Olá {nome}! ⚽ *Nova partida marcada!*\n\n📅 {data} às {horario}\n📍 {local}\n🏆 {titulo}\n\nConfirme sua presença no app TELECOM F.C.!",
+      despesa:
+        "Olá {nome}! 💰 *Nova despesa registrada*\n\n📝 {descricao}\n💵 Total: {valor}\n👤 Sua parte: {parte}\n\nPague no app TELECOM F.C.!",
+      pagamento:
+        "Olá {nome}! 💰 *Lembrete de contribuição pendente*\n\n📝 {referencia}\n💵 {valor}\n📅 {data}\n\nPague no app TELECOM F.C.!"
+    };
+
     const state = {
       currentUser: null,
       isAdmin: false,
@@ -1772,7 +1921,14 @@
         logoUrl: "",
         valorMensalidade: 30,
         horarioPadrao: "20:00",
-        localPadrao: "Arena Telecom"
+        localPadrao: "Arena Telecom",
+        whatsappProvider: "manual",
+        whatsappApiUrl: "",
+        whatsappApiKey: "",
+        whatsappInstancia: "",
+        whatsappMsgPartida: DEFAULT_TEMPLATES.partida,
+        whatsappMsgDespesa: DEFAULT_TEMPLATES.despesa,
+        whatsappMsgPagamento: DEFAULT_TEMPLATES.pagamento
       },
       draftLogoUrl: null,
       unsubscribers: []
@@ -1808,6 +1964,46 @@
         pane.classList.toggle("active", pane.id === nomeAba);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== HELPERS WHATSAPP ====================
+    function normalizarTelefone(tel) {
+      if (!tel) return "";
+      let d = String(tel).replace(/\D/g, "");
+      if (!d) return "";
+      if (d.startsWith("55") && (d.length === 12 || d.length === 13)) return d;
+      if (d.length === 10 || d.length === 11) return "55" + d;
+      return d;
+    }
+
+    function formatarTelefoneExibicao(tel) {
+      const d = normalizarTelefone(tel);
+      if (d.length === 13) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
+      if (d.length === 12) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 8)}-${d.slice(8)}`;
+      return tel || "";
+    }
+
+    function montarMensagemTemplate(template, dados) {
+      return String(template || "").replace(/\{(\w+)\}/g, (_, k) => {
+        const v = dados[k];
+        return v === undefined || v === null ? "" : String(v);
+      });
+    }
+
+    function urlWhatsapp(telefone, mensagem) {
+      const d = normalizarTelefone(telefone);
+      if (!d) return null;
+      return `https://wa.me/${d}?text=${encodeURIComponent(mensagem)}`;
+    }
+
+    function getTemplatePartida() {
+      return state.config.whatsappMsgPartida || DEFAULT_TEMPLATES.partida;
+    }
+    function getTemplateDespesa() {
+      return state.config.whatsappMsgDespesa || DEFAULT_TEMPLATES.despesa;
+    }
+    function getTemplatePagamento() {
+      return state.config.whatsappMsgPagamento || DEFAULT_TEMPLATES.pagamento;
     }
 
     // ==================== LOGO E FUNDO DO LOGIN ====================
@@ -2287,17 +2483,23 @@
         .map((j) => {
           const inativo = j.ativo === false;
           const badgeInativo = inativo ? ` <span class="badge badge-pending">Removido</span>` : "";
+          const telNorm = normalizarTelefone(j.telefone);
+          const telLinha = telNorm
+            ? `<div class="muted" style="font-size: 0.75rem;">📱 ${formatarTelefoneExibicao(j.telefone)}</div>`
+            : `<div class="muted" style="font-size: 0.75rem; opacity: 0.6;">sem telefone</div>`;
+
           const acoes = state.isAdmin
             ? `
               ${inativo ? `<button type="button" class="btn btn-xs btn-success" onclick="window.reintegrarJogador('${j.id}')">Reintegrar</button>` : ""}
               <button type="button" class="btn btn-xs btn-warning" onclick="window.editarJogador('${j.id}')">Editar</button>
+              ${telNorm && !inativo ? `<button type="button" class="btn btn-xs btn-whats" onclick="window.abrirWhatsIndividual('${j.id}')" title="Enviar WhatsApp">📲</button>` : ""}
               ${!inativo ? `<button type="button" class="btn btn-xs btn-danger" onclick="window.excluirJogador('${j.id}', '${(j.nome || "").replace(/'/g, "\\'")}')">Remover</button>` : ""}
             `
             : `<span class="muted">Leitura</span>`;
 
           return `
             <tr>
-              <td><strong>${j.nome}</strong> ${j.isAdmin ? '<span class="badge badge-admin">Admin</span>' : ""}${badgeInativo}</td>
+              <td><strong>${j.nome}</strong> ${j.isAdmin ? '<span class="badge badge-admin">Admin</span>' : ""}${badgeInativo}${telLinha}</td>
               <td>${j.posicao || "Linha"}</td>
               <td>${"★".repeat(Number(j.nivel || 3))}</td>
               <td>${j.tipo || "Mensalista"}</td>
@@ -2320,6 +2522,7 @@
         const posicao = $("adminPlayerPosition").value;
         const nivel = Number($("adminPlayerSkill").value || 3);
         const tipo = $("adminPlayerType").value;
+        const telefone = $("adminPlayerPhone").value.trim();
         if (!nome) return;
 
         try {
@@ -2328,6 +2531,7 @@
             posicao,
             nivel,
             tipo,
+            telefone,
             ativo: true,
             isAdmin: false,
             gols: 0,
@@ -2348,7 +2552,6 @@
       toast("Jogador reintegrado ao elenco!", "success");
     };
 
-    // ---- Editar jogador: agora abre modal com todos os campos (inclui Tipo) ----
     window.editarJogador = (id) => {
       if (!state.isAdmin) return;
       const jog = state.jogadores.find((x) => x.id === id);
@@ -2359,6 +2562,7 @@
       $("editPosicao").value = jog.posicao || "Linha";
       $("editNivel").value = String(jog.nivel || 3);
       $("editTipo").value = jog.tipo || "Mensalista";
+      $("editTelefone").value = jog.telefone || "";
 
       const modal = $("modalEditarJogador");
       modal.style.display = "flex";
@@ -2378,12 +2582,10 @@
       btnFechar.addEventListener("click", fechar);
       btnCancelar.addEventListener("click", fechar);
 
-      // Fecha ao clicar fora do modal
       modal.addEventListener("click", (e) => {
         if (e.target === modal) fechar();
       });
 
-      // Fecha com ESC
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && modal.style.display === "flex") {
           fechar();
@@ -2405,13 +2607,15 @@
         const posicao = $("editPosicao").value || "Linha";
         const nivel = Math.min(5, Math.max(1, Number($("editNivel").value || 3)));
         const tipo = $("editTipo").value || "Mensalista";
+        const telefone = $("editTelefone").value.trim();
 
         try {
           await updateDoc(doc(db, "jogadores", id), {
             nome,
             posicao,
             nivel,
-            tipo
+            tipo,
+            telefone
           });
           fechar();
           toast("Jogador atualizado.", "success");
@@ -2460,6 +2664,11 @@
                 }
                 ${
                   state.isAdmin && !encerrada
+                    ? `<button type="button" class="btn btn-sm btn-whats" onclick="window.abrirNotificacaoPartida('${p.id}')">📢 Notificar</button>`
+                    : ""
+                }
+                ${
+                  state.isAdmin && !encerrada
                     ? `<button type="button" class="btn btn-sm btn-dark" onclick="window.encerrarPartida('${p.id}')">Encerrar partida</button>`
                     : ""
                 }
@@ -2488,7 +2697,7 @@
         if (!data) return toast("Escolha a data.", "error");
 
         try {
-          await addDoc(collection(db, "partidas"), {
+          const ref = await addDoc(collection(db, "partidas"), {
             titulo,
             data,
             horario,
@@ -2502,11 +2711,73 @@
           $("matchTime").value = state.config.horarioPadrao;
           $("matchMaxPlayers").value = 20;
           toast("Partida criada!", "success");
+
+          // Abre modal de notificação WhatsApp para os jogadores ativos com telefone
+          const jogadoresComTel = state.jogadores.filter(
+            (j) => j.ativo !== false && normalizarTelefone(j.telefone)
+          );
+          if (jogadoresComTel.length > 0) {
+            const template = getTemplatePartida();
+            const dadosBase = {
+              titulo,
+              data: formatData(data),
+              horario,
+              local
+            };
+            const itens = jogadoresComTel.map((j) => ({
+              uid: j.id,
+              nome: j.nome,
+              telefone: j.telefone,
+              mensagem: montarMensagemTemplate(template, { ...dadosBase, nome: j.nome })
+            }));
+            abrirModalWhatsappNotificacao({
+              tipo: "partida",
+              titulo: "Notificar jogadores — Nova partida",
+              descricao: `${titulo} • ${formatData(data)} às ${horario} • ${local}`,
+              itens
+            });
+          }
         } catch (err) {
+          console.error(err);
           toast("Erro ao criar partida.", "error");
         }
       });
     }
+
+    window.abrirNotificacaoPartida = (partidaId) => {
+      if (!state.isAdmin) return;
+      const p = state.partidas.find((x) => x.id === partidaId);
+      if (!p) return;
+
+      const jogadoresComTel = state.jogadores.filter(
+        (j) => j.ativo !== false && normalizarTelefone(j.telefone)
+      );
+      if (jogadoresComTel.length === 0) {
+        return toast("Nenhum jogador com telefone cadastrado.", "error");
+      }
+
+      const template = getTemplatePartida();
+      const dadosBase = {
+        titulo: p.titulo || "Partida",
+        data: formatData(p.data),
+        horario: p.horario || state.config.horarioPadrao,
+        local: p.local || state.config.localPadrao
+      };
+
+      const itens = jogadoresComTel.map((j) => ({
+        uid: j.id,
+        nome: j.nome,
+        telefone: j.telefone,
+        mensagem: montarMensagemTemplate(template, { ...dadosBase, nome: j.nome })
+      }));
+
+      abrirModalWhatsappNotificacao({
+        tipo: "partida",
+        titulo: `Notificar jogadores — ${p.titulo || "Partida"}`,
+        descricao: `${formatData(p.data)} às ${dadosBase.horario} • ${dadosBase.local}`,
+        itens
+      });
+    };
 
     window.excluirPartida = async (id) => {
       if (!state.isAdmin) return;
@@ -2710,6 +2981,13 @@
         .map((pg) => {
           const acoes = [];
           if (state.isAdmin) {
+            const jog = state.jogadores.find((j) => j.id === pg.jogadorId);
+            const temTel = jog && normalizarTelefone(jog.telefone);
+            if (pg.status === "Pendente" && temTel) {
+              acoes.push(
+                `<button type="button" class="btn btn-xs btn-whats" onclick="window.abrirNotificacaoPagamento('${pg.id}')" title="Lembrete WhatsApp">📢</button>`
+              );
+            }
             if (pg.status === "Pendente") {
               acoes.push(
                 `<button type="button" class="btn btn-xs btn-success" onclick="window.marcarPagamentoPago('${pg.id}')">Marcar pago</button>`
@@ -2791,6 +3069,36 @@
       } catch (err) {
         toast("Erro ao marcar pagamento como pago.", "error");
       }
+    };
+
+    window.abrirNotificacaoPagamento = (pagamentoId) => {
+      if (!state.isAdmin) return;
+      const pg = state.pagamentos.find((x) => x.id === pagamentoId);
+      if (!pg) return;
+      const jog = state.jogadores.find((j) => j.id === pg.jogadorId);
+      if (!jog || !normalizarTelefone(jog.telefone)) {
+        return toast("Jogador sem telefone cadastrado.", "error");
+      }
+      const template = getTemplatePagamento();
+      const mensagem = montarMensagemTemplate(template, {
+        nome: jog.nome,
+        referencia: pg.referencia || "Contribuição",
+        valor: formatMoeda(pg.valor),
+        data: formatData(pg.data)
+      });
+      abrirModalWhatsappNotificacao({
+        tipo: "pagamento",
+        titulo: "Lembrete de pagamento",
+        descricao: `${jog.nome} • ${pg.referencia || "Contribuição"} • ${formatMoeda(pg.valor)}`,
+        itens: [
+          {
+            uid: jog.id,
+            nome: jog.nome,
+            telefone: jog.telefone,
+            mensagem
+          }
+        ]
+      });
     };
 
     window.excluirPagamento = async (id) => {
@@ -2976,6 +3284,9 @@
             const resto = centsTotal - baseCents * alvos.length;
 
             let criados = 0;
+            const itensWhats = [];
+            const templateDespesa = getTemplateDespesa();
+
             for (let i = 0; i < alvos.length; i++) {
               const jog = alvos[i];
               const centsJog = baseCents + (i === 0 ? resto : 0);
@@ -2992,12 +3303,37 @@
                 criadoEm: serverTimestamp()
               });
               criados++;
+
+              // Prepara item WhatsApp para este jogador
+              if (normalizarTelefone(jog.telefone)) {
+                itensWhats.push({
+                  uid: jog.id,
+                  nome: jog.nome,
+                  telefone: jog.telefone,
+                  mensagem: montarMensagemTemplate(templateDespesa, {
+                    nome: jog.nome,
+                    descricao,
+                    valor: formatMoeda(valor),
+                    parte: formatMoeda(valorJog),
+                    data: formatData(data)
+                  })
+                });
+              }
             }
 
             const base = baseCents / 100;
             msg = `Despesa registada e dividida entre ${criados} jogador(es) (${formatMoeda(base)} cada${
               resto > 0 ? `, com ${formatMoeda(resto / 100)} extra no 1º` : ""
             }).`;
+
+            if (itensWhats.length > 0) {
+              abrirModalWhatsappNotificacao({
+                tipo: "despesa",
+                titulo: "Notificar jogadores — Nova despesa",
+                descricao: `${descricao} • Total ${formatMoeda(valor)} • ${itensWhats.length} jogador(es)`,
+                itens: itensWhats
+              });
+            }
           }
 
           e.target.reset();
@@ -3094,7 +3430,24 @@
       $("cfgValorMensalidade").value = state.config.valorMensalidade ?? 30;
       $("cfgHorarioPadrao").value = state.config.horarioPadrao || "20:00";
       $("cfgLocalPadrao").value = state.config.localPadrao || "Arena Telecom";
+
+      // WhatsApp
+      if ($("cfgWaProvider")) $("cfgWaProvider").value = state.config.whatsappProvider || "manual";
+      if ($("cfgWaApiUrl")) $("cfgWaApiUrl").value = state.config.whatsappApiUrl || "";
+      if ($("cfgWaApiKey")) $("cfgWaApiKey").value = state.config.whatsappApiKey || "";
+      if ($("cfgWaInstancia")) $("cfgWaInstancia").value = state.config.whatsappInstancia || "";
+      if ($("cfgWaMsgPartida")) $("cfgWaMsgPartida").value = state.config.whatsappMsgPartida || DEFAULT_TEMPLATES.partida;
+      if ($("cfgWaMsgDespesa")) $("cfgWaMsgDespesa").value = state.config.whatsappMsgDespesa || DEFAULT_TEMPLATES.despesa;
+      if ($("cfgWaMsgPagamento")) $("cfgWaMsgPagamento").value = state.config.whatsappMsgPagamento || DEFAULT_TEMPLATES.pagamento;
+
+      atualizarCamposWaProvider();
       atualizarLogosNaTela();
+    }
+
+    function atualizarCamposWaProvider() {
+      const prov = $("cfgWaProvider")?.value || "manual";
+      const box = $("cfgWaEvolutionCampos");
+      if (box) box.style.display = prov === "evolution" ? "" : "none";
     }
 
     function configurarConfig() {
@@ -3142,7 +3495,309 @@
         $("cfgLogoArquivo").value = "";
         toast("Logo e configurações guardadas no Firestore!", "success");
       });
+
+      // Form WhatsApp
+      $("cfgWaProvider").addEventListener("change", atualizarCamposWaProvider);
+      $("formWhatsappConfig").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) return toast("Apenas o administrador pode alterar configurações WhatsApp.", "error");
+
+        await setDoc(
+          doc(db, "configuracoes", "geral"),
+          {
+            whatsappProvider: $("cfgWaProvider").value || "manual",
+            whatsappApiUrl: $("cfgWaApiUrl").value.trim(),
+            whatsappApiKey: $("cfgWaApiKey").value.trim(),
+            whatsappInstancia: $("cfgWaInstancia").value.trim(),
+            whatsappMsgPartida: $("cfgWaMsgPartida").value.trim() || DEFAULT_TEMPLATES.partida,
+            whatsappMsgDespesa: $("cfgWaMsgDespesa").value.trim() || DEFAULT_TEMPLATES.despesa,
+            whatsappMsgPagamento: $("cfgWaMsgPagamento").value.trim() || DEFAULT_TEMPLATES.pagamento,
+            atualizadoEm: serverTimestamp()
+          },
+          { merge: true }
+        );
+        toast("Configurações WhatsApp guardadas!", "success");
+      });
     }
+
+    // ==================== MODAL WHATSAPP ====================
+    const waCtx = {
+      itens: [],
+      tipo: null,
+      titulo: "",
+      descricao: ""
+    };
+
+    function abrirModalWhatsappNotificacao(opcoes) {
+      waCtx.tipo = opcoes.tipo || null;
+      waCtx.titulo = opcoes.titulo || "Notificar jogadores";
+      waCtx.descricao = opcoes.descricao || "";
+      waCtx.itens = (opcoes.itens || []).map((it) => {
+        const telNorm = normalizarTelefone(it.telefone);
+        return {
+          ...it,
+          telefoneNormalizado: telNorm,
+          url: telNorm ? urlWhatsapp(it.telefone, it.mensagem) : null,
+          selecionado: telNorm ? true : false
+        };
+      });
+
+      $("modalWhatsappTitulo").textContent = waCtx.titulo;
+      $("modalWhatsappDescricao").textContent = waCtx.descricao;
+
+      renderModalWhatsapp();
+      $("modalWhatsapp").style.display = "flex";
+    }
+
+    function renderModalWhatsapp() {
+      const lista = $("modalWhatsappLista");
+      const contador = $("modalWhatsappContador");
+      const alerta = $("modalWhatsappAlerta");
+
+      if (waCtx.itens.length === 0) {
+        lista.innerHTML = `<p class="muted" style="padding: 12px;">Nenhum jogador para notificar.</p>`;
+        contador.textContent = "";
+        alerta.style.display = "none";
+        return;
+      }
+
+      const semTel = waCtx.itens.filter((i) => !i.telefoneNormalizado).length;
+      if (semTel > 0) {
+        alerta.style.display = "";
+        alerta.innerHTML = `⚠️ <strong>${semTel}</strong> jogador(es) sem telefone cadastrado — não receberão a mensagem.`;
+      } else {
+        alerta.style.display = "none";
+      }
+
+      lista.innerHTML = waCtx.itens
+        .map((it, idx) => {
+          const disabled = !it.telefoneNormalizado;
+          const checked = !disabled && it.selecionado !== false;
+          return `
+            <div class="wa-item" data-idx="${idx}">
+              <input type="checkbox" class="wa-check" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
+              <div class="wa-info">
+                <div><strong>${it.nome}</strong></div>
+                <div class="wa-tel">${it.telefoneNormalizado ? "📱 " + formatarTelefoneExibicao(it.telefoneNormalizado) : "⚠️ sem telefone"}</div>
+              </div>
+              <button type="button" class="btn btn-xs btn-whats wa-btn-enviar" ${disabled ? "disabled" : ""} title="Abrir WhatsApp">📲</button>
+              <button type="button" class="btn btn-xs btn-dark wa-btn-copiar" ${disabled ? "disabled" : ""} title="Copiar link">📋</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      lista.querySelectorAll(".wa-item").forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        const it = waCtx.itens[idx];
+        el.querySelector(".wa-check")?.addEventListener("change", atualizarContadorWa);
+        el.querySelector(".wa-btn-enviar")?.addEventListener("click", () => {
+          if (!it.url) return;
+          window.open(it.url, "_blank");
+          registarNotificacao(it, "aberto");
+        });
+        el.querySelector(".wa-btn-copiar")?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(it.url);
+            toast("Link copiado.", "success");
+          } catch {
+            toast("Não foi possível copiar.", "error");
+          }
+        });
+      });
+
+      atualizarContadorWa();
+    }
+
+    function atualizarContadorWa() {
+      const checks = document.querySelectorAll("#modalWhatsappLista .wa-check:checked");
+      const sel = Array.from(checks).filter((c) => !c.disabled).length;
+      $("modalWhatsappContador").textContent = `${sel} selecionado(s)`;
+    }
+
+    function getSelecionadosWa() {
+      const selecionados = [];
+      document.querySelectorAll("#modalWhatsappLista .wa-item").forEach((el) => {
+        const check = el.querySelector(".wa-check");
+        if (check && check.checked && !check.disabled) {
+          selecionados.push(waCtx.itens[Number(el.dataset.idx)]);
+        }
+      });
+      return selecionados;
+    }
+
+    async function enviarViaEvolution(telefoneNormalizado, mensagem) {
+      const cfg = state.config;
+      if (!cfg.whatsappApiUrl || !cfg.whatsappApiKey || !cfg.whatsappInstancia) {
+        throw new Error("Configuração da Evolution API incompleta em Configurações.");
+      }
+      const base = cfg.whatsappApiUrl.replace(/\/$/, "");
+      const url = `${base}/message/sendText/${encodeURIComponent(cfg.whatsappInstancia)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.whatsappApiKey
+        },
+        body: JSON.stringify({
+          number: telefoneNormalizado,
+          text: mensagem
+        })
+      });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${txt.slice(0, 200)}`);
+      }
+      return true;
+    }
+
+    async function abrirTodosSequencial() {
+      const sel = getSelecionadosWa();
+      if (sel.length === 0) return toast("Nenhum jogador selecionado.", "error");
+
+      // Modo Evolution API (automático)
+      if (state.config.whatsappProvider === "evolution") {
+        if (!confirm(`Enviar automaticamente via Evolution API para ${sel.length} jogador(es)?`)) return;
+        let ok = 0;
+        let erros = 0;
+        for (const it of sel) {
+          try {
+            await enviarViaEvolution(it.telefoneNormalizado, it.mensagem);
+            await registarNotificacao(it, "enviado_api");
+            ok++;
+          } catch (err) {
+            console.error("Erro Evolution:", err);
+            await registarNotificacao(it, "erro");
+            erros++;
+          }
+        }
+        if (erros > 0) {
+          toast(`${ok} enviadas, ${erros} falhas. Verifique a configuração da Evolution API.`, "error");
+        } else {
+          toast(`${ok} mensagem(ns) enviada(s) via Evolution API.`, "success");
+        }
+        return;
+      }
+
+      // Modo manual (wa.me)
+      if (sel.length === 1) {
+        window.open(sel[0].url, "_blank");
+        registarNotificacao(sel[0], "aberto");
+        return;
+      }
+      if (
+        !confirm(
+          `Serão abertas ${sel.length} abas do WhatsApp em sequência (1,5s entre cada).\n\nO navegador pode bloquear popups — permita popups para este site nas configurações.\n\nContinuar?`
+        )
+      ) {
+        return;
+      }
+
+      let bloqueadas = 0;
+      for (let i = 0; i < sel.length; i++) {
+        const w = window.open(sel[i].url, "_blank");
+        if (!w) bloqueadas++;
+        registarNotificacao(sel[i], "aberto");
+        if (i < sel.length - 1) {
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+
+      if (bloqueadas > 0) {
+        toast(
+          `${sel.length - bloqueadas} abas abertas, ${bloqueadas} bloqueadas. Permita popups ou use os botões individuais.`,
+          "error"
+        );
+      } else {
+        toast(`${sel.length} aba(s) aberta(s).`, "success");
+      }
+    }
+
+    async function copiarTodosLinks() {
+      const sel = getSelecionadosWa();
+      if (sel.length === 0) return toast("Nenhum jogador selecionado.", "error");
+      const texto = sel.map((it) => `${it.nome}: ${it.url}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(texto);
+        toast(`${sel.length} link(s) copiado(s).`, "success");
+      } catch {
+        toast("Não foi possível copiar.", "error");
+      }
+    }
+
+    async function registarNotificacao(item, status) {
+      try {
+        await addDoc(collection(db, "notificacoes"), {
+          tipo: waCtx.tipo || "geral",
+          jogadorId: item.uid || null,
+          jogadorNome: item.nome || "",
+          telefone: item.telefoneNormalizado || "",
+          mensagem: item.mensagem || "",
+          status,
+          criadoEm: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Falha ao registar notificação:", err);
+      }
+    }
+
+    function configurarModalWhatsapp() {
+      const modal = $("modalWhatsapp");
+      const fechar = () => {
+        modal.style.display = "none";
+      };
+
+      $("btnFecharModalWhatsapp").addEventListener("click", fechar);
+      $("btnWhatsappFechar").addEventListener("click", fechar);
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) fechar();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.style.display === "flex") {
+          fechar();
+        }
+      });
+
+      $("btnWaSelecionarTodos").addEventListener("click", () => {
+        document.querySelectorAll("#modalWhatsappLista .wa-check").forEach((c) => {
+          if (!c.disabled) c.checked = true;
+        });
+        atualizarContadorWa();
+      });
+
+      $("btnWaSelecionarNenhum").addEventListener("click", () => {
+        document.querySelectorAll("#modalWhatsappLista .wa-check").forEach((c) => {
+          c.checked = false;
+        });
+        atualizarContadorWa();
+      });
+
+      $("btnWhatsappEnviarTodos").addEventListener("click", abrirTodosSequencial);
+      $("btnWhatsappCopiarTodos").addEventListener("click", copiarTodosLinks);
+    }
+
+    // Atalho rápido para mensagem individual a partir da tabela de jogadores
+    window.abrirWhatsIndividual = (jogadorId) => {
+      if (!state.isAdmin) return;
+      const j = state.jogadores.find((x) => x.id === jogadorId);
+      if (!j || !normalizarTelefone(j.telefone)) return toast("Jogador sem telefone.", "error");
+      const mensagem = `Olá ${j.nome}! 👋 Aqui é da administração do TELECOM F.C.`;
+      abrirModalWhatsappNotificacao({
+        tipo: "geral",
+        titulo: `WhatsApp — ${j.nome}`,
+        descricao: formatarTelefoneExibicao(j.telefone),
+        itens: [
+          {
+            uid: j.id,
+            nome: j.nome,
+            telefone: j.telefone,
+            mensagem
+          }
+        ]
+      });
+    };
 
     configurarAuth();
     configurarNavegacaoEAtalhos();
@@ -3153,6 +3808,7 @@
     configurarPagamentos();
     configurarFinanceiro();
     configurarConfig();
+    configurarModalWhatsapp();
   </script>
 </body>
 </html>
