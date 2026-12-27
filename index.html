@@ -777,6 +777,44 @@
       color: #fecdd3;
     }
 
+    /* ==================== MODAL DE EDIÇÃO ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9998;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, rgba(24, 9, 15, 0.98), rgba(13, 6, 9, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
     /* ==================== TOAST ==================== */
     .toast {
       position: fixed;
@@ -975,6 +1013,10 @@
         bottom: calc(68px + env(safe-area-inset-bottom));
         text-align: center;
       }
+
+      .modal-box {
+        padding: 18px 16px;
+      }
     }
   </style>
 </head>
@@ -1044,9 +1086,19 @@
             </select>
           </div>
         </div>
-        <div class="form-group">
-          <label for="regPhone">Telefone (opcional)</label>
-          <input type="tel" id="regPhone" placeholder="(48) 99999-9999" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regType">Tipo de jogador</label>
+            <select id="regType">
+              <option value="Mensalista" selected>Mensalista</option>
+              <option value="Diarista">Diarista</option>
+              <option value="Convidado">Convidado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Telefone (opcional)</label>
+            <input type="tel" id="regPhone" placeholder="(48) 99999-9999" />
+          </div>
         </div>
         <div class="form-group">
           <label for="regPassword">Senha (mínimo 6 caracteres)</label>
@@ -1608,6 +1660,57 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: EDITAR JOGADOR ==================== -->
+  <div id="modalEditarJogador" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalEditarTitulo">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalEditarTitulo">Editar jogador</h3>
+        <button type="button" id="btnFecharModalEditar" class="btn btn-xs btn-dark" aria-label="Fechar">✕</button>
+      </div>
+      <form id="formEditarJogador">
+        <input type="hidden" id="editJogadorId" />
+        <div class="form-group">
+          <label for="editNome">Nome</label>
+          <input type="text" id="editNome" required placeholder="Nome do jogador" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editPosicao">Posição</label>
+            <select id="editPosicao">
+              <option value="Linha">Linha</option>
+              <option value="Goleiro">Goleiro</option>
+              <option value="Zagueiro">Zagueiro</option>
+              <option value="Meio">Meio</option>
+              <option value="Atacante">Atacante</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editNivel">Nível (1-5)</label>
+            <select id="editNivel">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editTipo">Tipo</label>
+          <select id="editTipo">
+            <option value="Mensalista">Mensalista</option>
+            <option value="Diarista">Diarista</option>
+            <option value="Convidado">Convidado</option>
+          </select>
+        </div>
+        <div class="inline-flex-gap">
+          <button type="submit" class="btn btn-red">Guardar alterações</button>
+          <button type="button" id="btnCancelarModalEditar" class="btn btn-dark">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
@@ -1815,7 +1918,7 @@
           posicao: dadosExtras.posicao || "Linha",
           nivel: dadosExtras.nivel || 3,
           telefone: dadosExtras.telefone || "",
-          tipo: "Mensalista",
+          tipo: dadosExtras.tipo || "Mensalista",
           ativo: true,
           isAdmin: isAdminAccount,
           gols: 0,
@@ -1828,7 +1931,8 @@
           ...(dadosExtras.nome ? { nome: dadosExtras.nome } : {}),
           ...(dadosExtras.posicao ? { posicao: dadosExtras.posicao } : {}),
           ...(dadosExtras.nivel ? { nivel: dadosExtras.nivel } : {}),
-          ...(dadosExtras.telefone ? { telefone: dadosExtras.telefone } : {})
+          ...(dadosExtras.telefone ? { telefone: dadosExtras.telefone } : {}),
+          ...(dadosExtras.tipo ? { tipo: dadosExtras.tipo } : {})
         });
       }
     }
@@ -1910,11 +2014,12 @@
         const senha = $("regPassword").value;
         const posicao = $("regPosition").value;
         const nivel = Number($("regSkill").value || 3);
+        const tipo = $("regType").value || "Mensalista";
         const telefone = $("regPhone").value.trim();
         const btn = formReg.querySelector("button[type='submit']");
         btn.disabled = true;
 
-        const dadosJogador = { nome, email, posicao, nivel, telefone };
+        const dadosJogador = { nome, email, posicao, nivel, telefone, tipo };
 
         try {
           const cred = await createUserWithEmailAndPassword(auth, email, senha);
@@ -2051,7 +2156,6 @@
       renderFinanceiro();
       renderHistorico();
       renderRelatorios();
-      // Atualiza a prévia de divisão se o admin estiver com ela aberta
       if (typeof window.__atualizarPreviaDivisao === "function") {
         window.__atualizarPreviaDivisao();
       }
@@ -2244,22 +2348,79 @@
       toast("Jogador reintegrado ao elenco!", "success");
     };
 
-    window.editarJogador = async (id) => {
+    // ---- Editar jogador: agora abre modal com todos os campos (inclui Tipo) ----
+    window.editarJogador = (id) => {
       if (!state.isAdmin) return;
       const jog = state.jogadores.find((x) => x.id === id);
       if (!jog) return;
-      const nome = prompt("Nome:", jog.nome);
-      if (nome === null) return;
-      const posicao = prompt("Posição:", jog.posicao || "Linha");
-      if (posicao === null) return;
-      const nivel = Number(prompt("Nível (1 a 5):", jog.nivel || 3));
-      await updateDoc(doc(db, "jogadores", id), {
-        nome: nome.trim() || jog.nome,
-        posicao: posicao.trim() || jog.posicao,
-        nivel: Math.min(5, Math.max(1, nivel || 3))
-      });
-      toast("Jogador atualizado.", "success");
+
+      $("editJogadorId").value = id;
+      $("editNome").value = jog.nome || "";
+      $("editPosicao").value = jog.posicao || "Linha";
+      $("editNivel").value = String(jog.nivel || 3);
+      $("editTipo").value = jog.tipo || "Mensalista";
+
+      const modal = $("modalEditarJogador");
+      modal.style.display = "flex";
+      setTimeout(() => $("editNome")?.focus(), 80);
     };
+
+    function configurarModalEditarJogador() {
+      const modal = $("modalEditarJogador");
+      const form = $("formEditarJogador");
+      const btnFechar = $("btnFecharModalEditar");
+      const btnCancelar = $("btnCancelarModalEditar");
+
+      const fechar = () => {
+        modal.style.display = "none";
+      };
+
+      btnFechar.addEventListener("click", fechar);
+      btnCancelar.addEventListener("click", fechar);
+
+      // Fecha ao clicar fora do modal
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) fechar();
+      });
+
+      // Fecha com ESC
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.style.display === "flex") {
+          fechar();
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.isAdmin) {
+          toast("Apenas o administrador pode editar jogadores.", "error");
+          return;
+        }
+
+        const id = $("editJogadorId").value;
+        const jog = state.jogadores.find((x) => x.id === id);
+        if (!jog) return;
+
+        const nome = $("editNome").value.trim() || jog.nome;
+        const posicao = $("editPosicao").value || "Linha";
+        const nivel = Math.min(5, Math.max(1, Number($("editNivel").value || 3)));
+        const tipo = $("editTipo").value || "Mensalista";
+
+        try {
+          await updateDoc(doc(db, "jogadores", id), {
+            nome,
+            posicao,
+            nivel,
+            tipo
+          });
+          fechar();
+          toast("Jogador atualizado.", "success");
+        } catch (err) {
+          console.error(err);
+          toast("Erro ao atualizar jogador.", "error");
+        }
+      });
+    }
 
     window.excluirJogador = async (id, nome) => {
       if (!state.isAdmin) return;
@@ -2619,7 +2780,6 @@
 
       try {
         await updateDoc(doc(db, "pagamentos", id), { status: "Pago" });
-        // Regista a entrada correspondente no financeiro (não duplica: só cria agora)
         await addDoc(collection(db, "financeiro"), {
           descricao: `${pg.referencia || "Contribuição"} — ${pg.jogadorNome}`,
           tipo: "Entrada",
@@ -2752,7 +2912,6 @@
     }
 
     function configurarFinanceiro() {
-      // Mostra a área de divisão apenas quando tipo = Despesa
       const tipoSel = $("finTipo");
       const area = $("finDividirArea");
       if (tipoSel && area) {
@@ -2770,7 +2929,6 @@
         aplicarVisibilidadeTipo();
       }
 
-      // Listeners da área de divisão
       const chk = $("finDividir");
       const modoSel = $("finDividirModo");
       const partidaSel = $("finDividirPartida");
@@ -2781,7 +2939,6 @@
       if (partidaSel) partidaSel.addEventListener("change", atualizarPreviaDivisao);
       if (valorInput) valorInput.addEventListener("input", atualizarPreviaDivisao);
 
-      // Submit do form
       $("formNovoFinanceiro").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!state.isAdmin) return toast("Apenas o administrador pode lançar no financeiro.", "error");
@@ -2803,7 +2960,6 @@
         }
 
         try {
-          // 1) Regista a despesa no financeiro
           await addDoc(collection(db, "financeiro"), {
             descricao,
             tipo,
@@ -2814,7 +2970,6 @@
 
           let msg = "Lançamento guardado.";
 
-          // 2) Se for para dividir, cria as contribuições pendentes
           if (dividir) {
             const centsTotal = Math.round(valor * 100);
             const baseCents = Math.floor(centsTotal / alvos.length);
@@ -2846,7 +3001,6 @@
           }
 
           e.target.reset();
-          // Repõe tipo = Entrada e esconde a área de divisão
           if (tipoSel) tipoSel.value = "Entrada";
           if (area) area.style.display = "none";
           if (chk) chk.checked = false;
@@ -2993,6 +3147,7 @@
     configurarAuth();
     configurarNavegacaoEAtalhos();
     configurarJogadores();
+    configurarModalEditarJogador();
     configurarPartidas();
     configurarEquipes();
     configurarPagamentos();
